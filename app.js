@@ -314,11 +314,11 @@ const wallet = () => `<div class="row"><div class="card row" style="flex:1;paddi
 const V = {
   title() {
     return `<div class="scr"><div class="hero"><div class="ring"></div><div class="ln"></div>
-      <img alt="" src="img/logo.webp" style="position:relative;width:132px;height:132px;filter:drop-shadow(0 10px 24px #000a)"><div class="mic" style="position:relative">Futbolcu kariyer oyunu</div><div class="word">ON<span>BİR</span></div>
+      <img alt="" src="img/logo.webp" style="position:relative;width:132px;height:132px;filter:drop-shadow(0 10px 24px #000a)"><div class="mic" style="position:relative">Futbolcu kariyer oyunu</div><div class="word">İLK<span>ONBİR</span></div>
       <p style="position:relative;text-align:center;max-width:250px">On altı yaşında, alt ligde başla. Maçta top sende, saha dışında hayat sende.</p></div>
       <div class="col">${S ? `<button class="btn" data-a="continue">${S.done ? 'Kariyer özeti' : 'Devam et'} · ${esc(S.p.ad)} ${esc(S.p.soyad)}</button>` : ''}
       <button class="btn ${S ? 'ghost' : ''}" data-a="new">Yeni kariyer</button><button class="btn ghost" data-a="quick">Hızlı maç</button><button class="btn ghost sm" data-a="sestest">Ses testi</button><p id="sesr" style="font-size:12px;text-align:center;min-height:30px"></p></div>
-      <p style="text-align:center;font-size:11px">Çalışma adı · erken sürüm</p></div>`;
+      <p style="text-align:center;font-size:11px">Erken sürüm</p></div>`;
   },
   create() {
     const d = draft, st = STIL.find(x => x.id === d.stil);

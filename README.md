@@ -1,4 +1,4 @@
-# İlk Onbir (çalışma adı)
+# İlk Onbir
 
 New Star Soccer tarzı, dikey ekran futbol kariyer oyunu: maç motoru + hayat simülasyonu.
 
