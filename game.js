@@ -127,7 +127,7 @@ const SFX = (() => {
     touch() { tone(120, 60, 0.08, 0.25); },
     tick() { tone(900, 700, 0.04, 0.08, 'square'); },
     whistle() { tone(2900, 2850, 0.45, 0.16, 'square'); tone(3080, 3000, 0.45, 0.1, 'square'); },
-    roar() { if (!play('gol', 1.5)) { tone(523, 523, 0.16, 0.22, 'triangle'); setTimeout(() => tone(659, 659, 0.16, 0.22, 'triangle'), 130); setTimeout(() => tone(784, 784, 0.4, 0.26, 'triangle'), 260); } },
+    roar() { play('gol', 1.5); },   // ses dosyası yoksa sessiz kalır; sentetik melodi çalmaz
     ooh() { play('ooh', 0.8); },
     groan() { play('ooh', 0.6); },
     post() { tone(1250, 1180, 0.5, 0.3, 'triangle'); tone(1870, 1800, 0.35, 0.18, 'triangle'); },
