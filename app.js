@@ -244,7 +244,10 @@ const EVENTS = [
   { t: 'Genç bir takım arkadaşın senden pas çalışması istiyor.', o: [['Yardım et', { takim: 6, enerji: -8, sk: 'gorus' }], ['Kendi programım var', { takim: -3 }]] }
 ];
 
-const CUPW = [4, 8, 12, 16], CUPR = ['Son 16', 'Çeyrek final', 'Yarı final', 'Final'], NATW = [6, 14];
+const CUPW = [4, 8, 12, 16], CUPR = ['Son 16', 'Çeyrek final', 'Yarı final', 'Final'], NATW = [6, 14], EUW = [3, 7, 11, 15], TURR = ['Grup · 1. maç', 'Grup · 2. maç', 'Grup · 3. maç', 'Çeyrek final', 'Yarı final', 'Final'];
+// Ülkeye göre hayat pahalılığı: ev ve araba fiyatları bu çarpanla ölçeklenir (Türkiye, İngiltere, İspanya, Almanya).
+const COST = [1, 1.6, 1.25, 1.4], PAYX = [1, 1.5, 1.2, 1.35];   // PAYX: aynı ülkede maç başı ücret çarpanı
+const hf = i => Math.round(HOMES[i].f * COST[S.u] / 1000) * 1000, cp = m => Math.round(m.p * COST[S.u] / 100) * 100;   // bulunduğun ülkedeki ev ve sıfır araba fiyatı
 const NATIONS = [{ ad: 'Türkiye', k: 'TÜRKİYE', c: ['#e0362b', '#f2f4f7'] }, { ad: 'Almanya', k: 'ALMANYA', c: ['#f2f4f7', '#15171c'] }, { ad: 'Hollanda', k: 'HOLLANDA', c: ['#f58a0e', '#f2f4f7'] }, { ad: 'Fransa', k: 'FRANSA', c: ['#1f3fa8', '#f2f4f7'] }, { ad: 'Azerbaycan', k: 'AZERBAYCAN', c: ['#1ea7e0', '#e0362b'] }, { ad: 'Bosna Hersek', k: 'BOSNA', c: ['#1f3fa8', '#f5c518'] },
   { ad: 'İtalya', k: 'İTALYA', c: ['#2f6fe0', '#f2f4f7'] }, { ad: 'İspanya', k: 'İSPANYA', c: ['#c8102e', '#1f3fa8'] }, { ad: 'Portekiz', k: 'PORTEKİZ', c: ['#a3122b', '#0f6b3a'] }, { ad: 'Brezilya', k: 'BREZİLYA', c: ['#f5d313', '#1f3fa8'] }, { ad: 'Arjantin', k: 'ARJANTİN', c: ['#7cc4f2', '#15171c'] }, { ad: 'Hırvatistan', k: 'HIRVATİSTAN', c: ['#f2f4f7', '#e0362b'] }, { ad: 'Belçika', k: 'BELÇİKA', c: ['#b01226', '#15171c'] }];
 const TEN = ['#f1c9a5', '#dba77e', '#b37a50', '#7a4a2b'], SAC = ['#3b2616', '#15120f', '#a8743a', '#d9b56a', '#8a2f16'];
@@ -261,7 +264,7 @@ S = load();
 function fix(j) { j.lv = j.lv || { sut: 1, pas: 1, teknik: 1, duran: 1, hiz: 1 }; j.items = j.items || []; j.staff = j.staff || { menajer: 0, antrenor: 0 }; j.boots = j.boots || 0; j.own = j.own || [...new Set([0, j.boots])]; j.d90 = j.d90 || { own: false, inf: false, left: 0 }; j.tcans = j.tcans || 0;
   if (j.home == null) { j.home = j.items.includes('ev1') ? 1 : 0; j.cars = [j.items.includes('sct') && 'sct', j.items.includes('oto') && 'hb'].filter(Boolean); j.items = j.items.filter(x => !['ev1', 'sct', 'oto'].includes(x)); j.car = j.cars[j.cars.length - 1] || null; j.fam = { ev: false }; j.kids = 0; } if (j.partner && j.partner.st == null) j.partner.st = 0;
   if (j.cars.some(c => typeof c === 'string')) { const cur = j.car; j.cars = j.cars.map((c, i) => { const m = CM(c); return { uid: 'c' + i + Math.floor(Math.random() * 99999), mid: m.id, y: 2024 + (j.year || 1), km: 20000, col: 'siyah', val: Math.round(m.p * 0.85), cond: 90 }; }); j.car = (j.cars.find(o => o.mid === CM(cur).id) || j.cars[0] || {}).uid || null; }
-  j.crew = j.crew || { sofor: false, asistan: false }; j.kd = j.kd || 0; j.alk = j.alk || 0; if (j.imaj == null) j.imaj = 50; j.mag = j.mag || []; j.watches = j.watches || []; j.wm = j.wm || {}; j.out = j.out || { k: 0, n: 0 };
+  j.crew = j.crew || { sofor: false, asistan: false }; j.kd = j.kd || 0; j.alk = j.alk || 0; if (j.imaj == null) j.imaj = 50; j.mag = j.mag || []; j.watches = j.watches || []; j.wm = j.wm || {}; j.out = j.out || { k: 0, n: 0 }; j.eu = j.eu || { in: false }; if (j.tur === undefined) j.tur = null;
   if (!j.lg) { j.lg = newLg(); j.u = 0; j.tier = Math.min(2, j.tier || 0); j.club = j.lg[0][j.tier][(j.club || 0) % 10]; j.table = newTable(j.lg, 0, j.tier); const r = j.lg[0][j.tier].filter(i => i !== j.club); j.next = r[Math.floor(Math.random() * r.length)]; j.sp = null; } /* eski kayıt: Türkiye liglerine taşı */ j.cy = j.cy || 0; j.ban = j.ban || 0; j.inj = j.inj || 0; j.cup = j.cup || { alive: true, r: 0, w: 0 }; j.nat = j.nat || { in: false, caps: 0, gol: 0, w: 0 }; if (j.sp === undefined) j.sp = null; j.st = j.st || { mac: 0, gol: 0, asist: 0 }; j.kar = j.kar || { mac: j.st.mac, gol: j.st.gol, asist: j.st.asist, sezon: (j.year || 1) - 1, kupa: 0, samp: 0, kazanc: 0, tepe: j.tier || 0 }; if (j.p) { j.p.ten = j.p.ten || 0; j.p.sac = j.p.sac || 0; j.p.no = j.p.no || 9; } j.tier = j.tier || 0; j.eTs = j.eTs || Date.now(); if (j.partner === undefined) j.partner = null; if (j.sponsor === undefined) j.sponsor = null; j.rel = Object.assign({ hoca: 40, takim: 40, taraftar: 30 }, j.rel); return j; }
 function save() { try { localStorage.setItem(slotKey(slot), JSON.stringify(S)); } catch (e) { /* kayıt yoksa oyun yine çalışır */ } }
 function toast(t) { document.querySelectorAll('.toast').forEach(e => e.remove()); const d = document.createElement('div'); d.className = 'toast'; d.innerHTML = t; document.body.appendChild(d); clearTimeout(toastT); toastT = setTimeout(() => d.remove(), 2600 + Math.min(4000, String(t).length * 30)); }
@@ -287,8 +290,8 @@ const carY = () => bestHalf(S.cars.map(o => CM(o.mid).k * 4));
 const WT = id => WATCHES.find(w => w.id === id);
 const wVal = o => Math.round(WT(o.id).f * (S.wm[o.id] || 1) / 100) * 100;
 const watchY = () => bestHalf(S.watches.map(o => WT(o.id).y));
-function carPrice(m, age, km) { if (m.c === 'klasik') return Math.round(m.p * RI(80, 135) / 100 / 100) * 100; const dep = { ekonomi: 0.9, orta: 0.88, luks: 0.87, suv: 0.9, spor: 0.91, super: 0.94 }[m.c] || 0.9; return Math.round(m.p * Math.pow(dep, age) * Math.max(0.6, 1 - km / 600000) * RI(90, 110) / 100 / 100) * 100; }
-function genCars() { const out = [], lim = Math.max(160000, S.money * 1.5), all = CARCAT, pool = all.filter(x => x.c !== 'klasik' && x.p <= lim);
+function carPrice(m, age, km) { if (m.c === 'klasik') return Math.round(cp(m) * RI(80, 135) / 100 / 100) * 100; const dep = { ekonomi: 0.9, orta: 0.88, luks: 0.87, suv: 0.9, spor: 0.91, super: 0.94 }[m.c] || 0.9; return Math.round(cp(m) * Math.pow(dep, age) * Math.max(0.6, 1 - km / 600000) * RI(90, 110) / 100 / 100) * 100; }
+function genCars() { const out = [], lim = Math.max(160000, S.money * 1.5), all = CARCAT, pool = all.filter(x => x.c !== 'klasik' && cp(x) <= lim);
   for (let i = 0; i < 10; i++) { const m = Math.random() < 0.65 && pool.length ? pick(pool) : pick(all), age = m.c === 'klasik' ? gYear() - m.y : RI(1, 14), km = m.c === 'klasik' ? RI(20, 250) * 1000 : RI(8, 30) * 1000 * age;
     const who = pick(['Sahibinden', 'Sahibinden', 'Galeriden', 'Galeriden', 'Acil satılık']), fair = carPrice(m, age, km), fk = { 'Acil satılık': RI(74, 88), Sahibinden: RI(88, 104), Galeriden: RI(100, 114) }[who], kus = Math.random() < { 'Acil satılık': 0.38, Sahibinden: 0.3, Galeriden: 0.2 }[who] ? pick([1, 1, 1, 1, 2, 2, 2, 3, 3, 4]) : 0;
     out.push({ lid: 'l' + i + RI(0, 99999), mid: m.id, y: gYear() - age, km, col: pick(CCOL)[0], fair, kus, price: Math.round(fair * fk / 100 / 100) * 100, who, eks: false }); }
@@ -304,9 +307,9 @@ const itemOf = id => ITEMS.find(x => x.id === id) || { y: 0, rest: 0 };
 const evli = () => !!(S.partner && S.partner.st === 3);
 const yasam = () => 5 + S.items.reduce((a, id) => a + itemOf(id).y, 0) + HOMES[S.home].y + carY() + watchY() + (S.fam.ev ? 15 : 0) + (evli() ? 10 : 0);
 const restBonus = () => S.items.reduce((a, id) => a + (itemOf(id).rest || 0), 0) + HOMES[S.home].rest + (evli() ? 4 : 0) + (S.crew.sofor ? 3 : 0);
-const gider = () => Math.round(HOMES[S.home].f * 0.0008 + S.cars.reduce((a, o) => a + o.val, 0) * 0.0012 + S.kids * 600 + (S.crew.sofor ? CREW.sofor.f : 0) + (S.crew.asistan ? CREW.asistan.f : 0));
-const homeCost = i => Math.max(0, HOMES[i].f - Math.round(HOMES[S.home].f * 0.7));
-const wage = () => Math.round(S.ucret * TIERX[S.tier] * (S.staff.menajer > 0 ? 1.2 : 1));
+const gider = () => Math.round(hf(S.home) * 0.0008 + S.cars.reduce((a, o) => a + o.val, 0) * 0.0012 + S.kids * 600 + (S.crew.sofor ? CREW.sofor.f : 0) + (S.crew.asistan ? CREW.asistan.f : 0));
+const homeCost = i => Math.max(0, hf(i) - Math.round(hf(S.home) * 0.7));
+const wage = () => Math.round(S.ucret * TIERX[S.tier] * PAYX[S.u] * (S.staff.menajer > 0 ? 1.2 : 1));
 const trainCost = () => S.staff.antrenor > 0 ? 10 : 15;
 // enerji kapalıyken de yavaşça dolar: 6 dakikada %1
 function regen() { if (!S) return; const n = Math.floor((Date.now() - S.eTs) / 360000); if (n > 0) { S.energy = clamp(S.energy + n, 0, 100); S.eTs += n * 360000; } if (S.energy >= 100) S.eTs = Date.now(); }
@@ -320,7 +323,7 @@ const wallet = () => `<div class="row"><div class="card row" style="flex:1;paddi
 const V = {
   title() {
     return `<div class="scr"><div class="hero"><div class="ring"></div><div class="ln"></div>
-      <img alt="" src="img/logo.webp" style="position:relative;width:132px;height:132px;filter:drop-shadow(0 10px 24px #000a)"><div class="mic" style="position:relative">Futbolcu kariyer oyunu</div><div class="word">İLK<span>ONBİR</span></div>
+      <img alt="" src="img/logo.webp" style="position:relative;width:132px;height:132px;filter:drop-shadow(0 10px 24px #000a)"><div class="mic" style="position:relative">Futbolcu kariyer oyunu</div><img alt="İlk Onbir" src="img/word.webp" style="position:relative;width:250px;height:61px;mix-blend-mode:screen">
       <p style="position:relative;text-align:center;max-width:250px">On altı yaşında, alt ligde başla. Maçta top sende, saha dışında hayat sende.</p></div>
       <div class="col"><div class="mic">Kariyerler · ${SLOTS} kayıt yuvası</div>${Array.from({ length: SLOTS }, (_, i) => { const j = raw(i); if (!j || !j.p) return `<div class="card row" data-a="new" data-v="${i}" style="padding:12px 14px;border:1px dashed var(--line)">${icb('formano', 44)}<div style="flex:1"><b>Boş yuva ${i + 1}</b><br><small style="color:var(--dim)">Yeni kariyer başlat</small></div><b style="color:var(--acc);font-size:22px">+</b></div>`;
         const c = CM2(j); return `<div class="card row" style="padding:12px 14px;${i === slot ? 'outline:1.5px solid var(--acc)' : ''}"><div class="row" data-a="slot" data-v="${i}" style="flex:1;min-width:0">${c ? badge(c, 44) : icb('formano', 44)}<div style="min-width:0"><b>${esc(j.p.ad)} ${esc(j.p.soyad)}</b><br><small style="color:var(--dim)">${j.done ? 'Emekli' : (c ? c.ad : '') + ' · ' + j.age + ' yaş'} · ${j.year}. sezon</small></div></div><button class="btn ghost sm" data-a="delslot" data-v="${i}" style="padding:0 12px;${delAsk === i ? 'color:#ff5a4d' : ''}">${delAsk === i ? 'Emin misin?' : 'Sil'}</button></div>`; }).join('')}
@@ -385,7 +388,8 @@ const V = {
     return `<div class="scr"><div class="mic">${COUNTRY[S.u].ad} · Yıl ${S.year} · ${S.tier < 2 ? 'ilk iki çıkar' : 'lider şampiyon'}${S.tier > 0 ? ' · son iki düşer' : ''}</div><div class="row">${ic('kupa', 40)}<h1>${lig()}</h1></div><div class="card" style="padding:8px 12px"><table><tr><th>#</th><th style="text-align:left">Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>AV</th><th>P</th></tr>
       ${rows.map((r, n) => `<tr class="${r.i === S.club ? 'me' : ''}"><td>${n + 1}</td><td><span class="row" style="gap:8px">${badge(CLUBS[r.i], 22)}${CLUBS[r.i].ad}</span></td><td>${r.t.w + r.t.d + r.t.l}</td><td>${r.t.w}</td><td>${r.t.d}</td><td>${r.t.l}</td><td>${r.t.gf - r.t.ga}</td><td><b>${r.t.p}</b></td></tr>`).join('')}</table></div>
       <div class="card row">${icb('kupa2', 48)}<div><div class="mic">Kupa</div><b>${S.cup.won ? 'Bu sezon kupayı kazandınız' : S.cup.alive ? CUPR[S.cup.r] + ' · ' + CUPW[S.cup.r] + '. hafta' : 'Elendiniz'}</b><br><small style="color:var(--dim)">Kariyerinde ${S.kar.kupa} kupa</small></div></div>
-      <div class="card row">${icb('milli', 48)}<div><div class="mic">Milli takım</div><b>${S.nat.in ? S.nat.caps + ' maç · ' + S.nat.gol + ' gol' : 'Henüz çağrılmadın'}</b><br><small style="color:var(--dim)">${S.nat.in ? 'Milli maçlar: ' + NATW.join('. ve ') + '. hafta' : '3 yıldıza ulaşınca çağrılırsın'}</small></div></div>
+      <div class="card row">${icb('kupa', 48)}<div><div class="mic">Avrupa Kupası</div><b>${S.eu.won ? 'Bu sezon Avrupa şampiyonu oldunuz' : S.eu.in ? (S.eu.alive ? CUPR[S.eu.r] + ' · ' + EUW[S.eu.r] + '. hafta' : 'Elendiniz') : 'Bu sezon katılmıyorsunuz'}</b><br><small style="color:var(--dim)">${S.eu.in ? 'Rakipler diğer ülkelerin üst lig takımları' : 'Üst ligi ilk üçte bitiren takım ertesi sezon katılır'}${S.kar.avrupa ? ' · ' + S.kar.avrupa + ' Avrupa kupası' : ''}</small></div></div>
+      <div class="card row">${icb('milli', 48)}<div><div class="mic">Milli takım</div><b>${S.nat.in ? S.nat.caps + ' maç · ' + S.nat.gol + ' gol' : 'Henüz çağrılmadın'}</b><br><small style="color:var(--dim)">${S.nat.in ? (S.tur && S.tur.alive ? 'Milletler Kupası: ' + TURR[S.tur.r] : 'Milli maçlar: ' + NATW.join('. ve ') + '. hafta · iki sezonda bir Milletler Kupası') + (S.nat.kupa ? ' · ' + S.nat.kupa + ' kupa' : '') : '3 yıldıza ulaşınca çağrılırsın'}</small></div></div>
       ${S.last ? `<div class="card"><div class="mic">Son maç</div><b style="font-size:16px">${S.last}</b></div>` : ''}</div>${nav('lig')}`;
   },
   yetenek() {
@@ -408,9 +412,9 @@ const V = {
       ${act('hoca', 'Hoca', 'Ekstra idmana kal · enerji −10')}${act('takim', 'Takım', `Takım yemeği · enerji −10, ${TL(200)}`)}${act('taraftar', 'Taraftar', 'İmza günü · enerji −10')}
       <div class="card col"><div class="row">${icb('bagis', 48)}<div><b>Hayır işleri</b><br><small style="color:var(--dim)">Haftada bir bağış · taraftar +6</small></div></div><button class="btn ghost sm" style="width:100%" data-a="bagis">Bağış yap · ${TL(5000)}</button></div>`;
     else if (lifeTab === 'ev') { const h = HOMES[S.home];
-      body = hero('home' + S.home, 'Oturduğun ev', h.ad, `${h.d}<br>Yaşam +${h.y} · maç sonrası dinlenme +%${h.rest}${h.f ? ' · haftalık gider ' + NUM(Math.round(h.f * 0.0008)) : ''}`) +
+      body = hero('home' + S.home, 'Oturduğun ev', h.ad, `${h.d}<br>Yaşam +${h.y} · maç sonrası dinlenme +%${h.rest}${h.f ? ' · haftalık gider ' + NUM(Math.round(hf(S.home) * 0.0008)) : ''}`) +
         HOMES.map((x, i) => i <= S.home ? '' : `<div class="card col" style="gap:10px"><div class="row">${ic('home' + i, 96)}<div><b style="font-size:16px">${x.ad}</b><br><small style="color:var(--dim)">${x.d}<br>Yaşam +${x.y} · dinlenme +%${x.rest}</small></div></div><button class="btn sm ${S.money < homeCost(i) ? 'ghost' : ''}" style="width:100%" data-a="buyhome" data-v="${i}"><span class="row" style="justify-content:center;gap:6px">Taşın · ${TL(homeCost(i))}</span></button></div>`).join('') +
-        (S.home ? `<p style="text-align:center">Taşınırken şimdiki evinin %70'i fiyattan düşülür.</p>` : '') + (S.home === HOMES.length - 1 ? `<p style="text-align:center">En iyi evde oturuyorsun.</p>` : ''); }
+        `<p style="text-align:center">${COUNTRY[S.u].ad} fiyatları${COST[S.u] > 1 ? ': Türkiye\'nin ' + COST[S.u].toLocaleString('tr-TR') + ' katı' : ''}.${S.home ? ' Taşınırken şimdiki evinin %70\'i fiyattan düşülür.' : ''}</p>` + (S.home === HOMES.length - 1 ? `<p style="text-align:center">En iyi evde oturuyorsun.</p>` : ''); }
     else if (lifeTab === 'garaj') { const cur = myCar(S.car), cap = GARCAP[S.home], full = S.cars.length >= cap;
       const sub = `<div class="tabs">${[['benim', 'Garajım'], ['sifir', 'Showroom'], ['ilan', 'İkinci el']].map(([k, n]) => `<div class="${garTab === k ? 'on' : ''}" data-a="gar" data-v="${k}">${n}</div>`).join('')}</div>`;
       const info = o => `${o.y} · ${NUM(o.km)} km${o.col ? ' · ' + colAd(o.col) : ''}`;
@@ -422,7 +426,7 @@ const V = {
       else if (garTab === 'sifir') body = sub + `<div class="chips">${Object.entries(CLS).map(([k, n]) => `<div class="chip ${carCls === k ? 'on' : ''}" data-a="cls" data-v="${k}">${n}</div>`).join('')}</div>` +
         CARCAT.filter(m => m.c === carCls).map(m => { const col = selCol[m.id] || 'siyah', klasik = m.c === 'klasik'; return `<div class="card col" style="gap:8px"><div class="row">${carPic(m, col, 132)}<div style="flex:1"><div class="mic">${m.b || CLS[m.c]}</div><b style="font-size:16px">${m.m}</b><br><small style="color:var(--dim)">Yaşam +${m.k * 4}${klasik ? ' · ' + m.y + ' model, yalnız ilanla bulunur' : ''}</small></div></div>
           ${klasik ? '' : `<div class="row" style="gap:7px;justify-content:center">${CCOL.map(c => `<i data-a="col" data-k="${m.id}" data-v="${c[0]}" style="width:26px;height:26px;border-radius:50%;background:${c[2]};outline:${col === c[0] ? '2px solid var(--acc)' : '1px solid #fff3'};outline-offset:2px"></i>`).join('')}</div>`}
-          ${klasik ? '' : `<button class="btn sm ${S.money < m.p || full ? 'ghost' : ''}" style="width:100%" data-a="buynew" data-v="${m.id}"><span class="row" style="justify-content:center;gap:6px">Sıfır al · ${TL(m.p)}</span></button>`}</div>`; }).join('');
+          ${klasik ? '' : `<button class="btn sm ${S.money < cp(m) || full ? 'ghost' : ''}" style="width:100%" data-a="buynew" data-v="${m.id}"><span class="row" style="justify-content:center;gap:6px">Sıfır al · ${TL(cp(m))}</span></button>`}</div>`; }).join('');
       else body = sub + `<p>İlanlar üç haftada bir yenilenir. Acil satılıklar ucuzdur ama kusurlu çıkabilir; ekspertiz gerçeği gösterir.</p>` +
         cMarket().map(l => { const m = CM(l.mid); return `<div class="card col" style="gap:8px"><div class="row">${carPic(m, l.col, 112)}<div style="flex:1"><div class="mic">${l.who}</div><b>${m.n}</b><br><small style="color:var(--dim)">${info(l)}</small></div></div>
           ${l.eks ? `<div class="kv"><span>Ekspertiz</span><b style="color:${l.kus ? '#ff5a4d' : 'var(--acc)'}">${KUS[l.kus]}</b></div>` : ''}
@@ -540,8 +544,10 @@ function kits(c, o) { const me = c.c[0]; let opp = o.c[0]; if (clash(me, opp)) o
 const natOf = () => NATIONS.find(x => x.ad === S.p.uyruk) || { ad: 'Milli Takım', k: 'MİLLİ', c: ['#e0362b', '#f2f4f7'] };
 function kits2(a, b) { let o = b; if (clash(a[0], b[0])) o = clash(a[0], b[1]) ? ['#f2f4f7', b[0]] : [b[1], b[0]]; return [a, o]; }
 function nextSpecial() {
-  S.sp = null;
-  if (S.cup.alive && CUPW.includes(S.week) && S.cup.w !== S.week) { const n = pick(S.lg[S.u].flat().filter(i => i !== S.club)); S.sp = { tip: 'kupa', tur: S.cup.r, opp: n, ev: S.cup.r === 3 ? null : Math.random() < 0.5 }; }
+  S.sp = null; const yab = NATIONS.filter(x => x.ad !== natOf().ad);
+  if (S.tur && S.tur.alive) S.sp = { tip: 'milli', turnuva: true, tur: S.tur.r, opp: pick(yab).ad, ev: null };       // Milletler Kupası sezon başında art arda oynanır
+  else if (S.eu.in && S.eu.alive && EUW.includes(S.week) && S.eu.w !== S.week) { const r = S.eu.r, pool = [0, 1, 2, 3].filter(u => u !== S.u).flatMap(u => S.lg[u][2]).filter(i => CLUBS[i].guc >= Math.min(8, 4 + r * 2)); S.sp = { tip: 'avrupa', tur: r, opp: pick(pool), ev: r === 3 ? null : Math.random() < 0.5 }; }
+  else if (S.cup.alive && CUPW.includes(S.week) && S.cup.w !== S.week) { const n = pick(S.lg[S.u].flat().filter(i => i !== S.club)); S.sp = { tip: 'kupa', tur: S.cup.r, opp: n, ev: S.cup.r === 3 ? null : Math.random() < 0.5 }; }
   else if (S.nat.in && NATW.includes(S.week) && S.nat.w !== S.week) S.sp = { tip: 'milli', opp: pick(NATIONS.filter(x => x.ad !== natOf().ad)).ad, ev: Math.random() < 0.5 };
 }
 // Zorluk: rakibin gücü (lig seviyesi + lig içi yeri) ile senin gücünün (yeteneklerin + kulübün) farkı; üstüne maçın şartları biner.
@@ -551,18 +557,19 @@ function zorluk(oppPow, ctx) {
   if (ctx.kupa != null) { D *= 1.03 + 0.04 * ctx.kupa; et.push(ctx.kupa === 3 ? 'Kupa finali' : 'Kupa maçı'); }
   if (ctx.sampiyonluk) { D *= 1.1; et.push('Şampiyonluk maçı'); }
   if (ctx.milli) { D *= 1.08; et.push('Milli maç'); }
+  if (ctx.avrupa) { D *= 1.05; et.push('Avrupa maçı'); }
   D = clamp(D, 0.72, 1.45);
   return { D, ben, opp: oppPow, et, ad: D < 0.9 ? 'Kolay' : D < 1.05 ? 'Dengeli' : D < 1.2 ? 'Zor' : 'Çok zor' };
 }
 function fixture() {
   const sp = S.sp, c = club();
-  if (sp && sp.tip === 'milli') { const my = natOf(), o = NATIONS.find(x => x.ad === sp.opp), z = zorluk(clamp(60 + S.tier * 10 + RI(0, 0), 55, 88), { ev: sp.ev, milli: true }); return { tip: 'milli', ust: 'Milli maç', meAd: my.ad, oppAd: o.ad, meK: my.k.slice(0, 3), oppK: o.k.slice(0, 3), kol: kits2(my.c, o.c), diff: z.D, z, ikon: 'milli' }; }
+  if (sp && sp.tip === 'milli') { const my = natOf(), o = NATIONS.find(x => x.ad === sp.opp), z = zorluk(clamp(60 + S.tier * 10 + (sp.turnuva ? sp.tur * 3 : 0), 55, 92), { ev: sp.ev, milli: true, kupa: sp.turnuva && sp.tur >= 3 ? sp.tur - 2 : null }); return { tip: 'milli', ust: sp.turnuva ? `Milletler Kupası · ${TURR[sp.tur]}` : 'Milli maç', meAd: my.ad, oppAd: o.ad, meK: my.k.slice(0, 3), oppK: o.k.slice(0, 3), kol: kits2(my.c, o.c), diff: z.D, z, ikon: 'milli' }; }
   const o = CLUBS[sp ? sp.opp : S.next], ot = sp ? locate(o.i)[1] : S.tier;
   let ctx;
-  if (sp) ctx = { ev: sp.ev, kupa: sp.tur };
+  if (sp) ctx = { ev: sp.ev, kupa: sp.tur, avrupa: sp.tip === 'avrupa' };
   else { const r = ranked().map(x => x.i), top = i => r.indexOf(i) < 3; ctx = { ev: (S.week + S.club + (S.week > 9 ? 1 : 0)) % 2 === 0, sampiyonluk: S.week >= 15 && top(S.club) && top(o.i) }; }
   const z = zorluk(POW(o, ot), ctx);
-  return { tip: sp ? 'kupa' : 'lig', ust: sp ? `Kupa · ${CUPR[sp.tur]}` : `${lig()} · Hafta ${S.week}`, c, o, meAd: c.ad, oppAd: o.ad, meK: c.s, oppK: o.s, kol: kits2(c.c, o.c), diff: z.D, z, ikon: sp ? 'kupa' : 'takvim' };
+  return { tip: sp ? sp.tip : 'lig', ust: sp ? `${sp.tip === 'avrupa' ? 'Avrupa Kupası' : 'Kupa'} · ${CUPR[sp.tur]}` : `${lig()} · Hafta ${S.week}`, c, o, meAd: c.ad, oppAd: o.ad, meK: c.s, oppK: o.s, kol: kits2(c.c, o.c), diff: z.D, z, ikon: sp ? 'kupa' : 'takvim' };
 }
 function useBoot() { if (BOOTS[S.boots].d90 && !S.d90.inf) { S.d90.left--; if (S.d90.left <= 0) { S.d90.left = 0; S.boots = S.prev || 0; return ' · Doksan hakkın bu sezon bitti'; } } return ''; }
 function discipline(r) {
@@ -573,11 +580,20 @@ function discipline(r) {
 }
 function restAfter(e) { const rest = 20 + (S.staff.antrenor > 0 ? 5 : 0) + restBonus(); S.energy = clamp(Math.round(e * 100) + rest, 5, 100); S.eTs = Date.now(); }
 function cupResult(win, f) { S.cup.w = S.week; if (!win) { S.cup.alive = false; return `Kupa: ${f.oppAd} karşısında elendiniz`; } S.cup.r++; if (S.cup.r >= CUPR.length) { S.cup.alive = false; S.cup.won = true; S.kar.kupa++; S.money += 8000 * TIERX[S.tier]; S.xp += 60; S.star = 1 + Math.floor(S.xp / 100); S.rel.taraftar = clamp(S.rel.taraftar + 12, 0, 100); return `Kupayı kazandınız! Prim ${TL(8000 * TIERX[S.tier])}`; } return `Kupa: turu geçtiniz, sırada ${CUPR[S.cup.r]}`; }
+function euResult(win, f) { const x = TIERX[S.tier]; S.eu.w = S.week; if (!win) { S.eu.alive = false; return `Avrupa Kupası: ${f.oppAd} karşısında elendiniz`; } S.eu.r++; S.money += 5000 * x;
+  if (S.eu.r >= CUPR.length) { S.eu.alive = false; S.eu.won = true; S.kar.avrupa = (S.kar.avrupa || 0) + 1; S.money += 50000 * x; S.xp += 100; S.star = 1 + Math.floor(S.xp / 100); S.rel.taraftar = clamp(S.rel.taraftar + 15, 0, 100); haber(`${club().ad} Avrupa şampiyonu! ${S.p.ad} ${S.p.soyad} kupayı kaldırdı`, 8); return `Avrupa Kupası sizin! Prim ${TL(50000 * x)}`; } return `Avrupa Kupası: turu geçtiniz, sırada ${CUPR[S.eu.r]}`; }
+const spResult = (win, f) => f.tip === 'avrupa' ? euResult(win, f) : cupResult(win, f);
+// Milletler Kupası: 3 grup maçı (en az 4 puanla çıkılır), sonra çeyrek final, yarı final, final.
+function turResult(a, b, rating) { const T = S.tur, x = TIERX[S.tier], my = natOf().ad; let msg;
+  if (T.r < 3) { T.pts += a > b ? 3 : a === b ? 1 : 0; T.r++; msg = `Grup: ${T.pts} puan`; if (T.r === 3) { if (T.pts < 4) { T.alive = false; msg = `${my} gruptan çıkamadı (${T.pts} puan)`; haber(`${my} Milletler Kupası'na gruplarda veda etti`, -3); } else msg = `${my} gruptan çıktı! Sırada çeyrek final`; } }
+  else { let win = a > b, pen = ''; if (a === b) { win = Math.random() < clamp(0.5 + ((rating || 6) - 6) * 0.08, 0.2, 0.8); pen = ' (penaltılarla)'; }
+    if (!win) { T.alive = false; msg = `Milletler Kupası: ${TURR[T.r]} turunda elendiniz` + pen; } else { T.r++; if (T.r >= TURR.length) { T.alive = false; S.nat.kupa = (S.nat.kupa || 0) + 1; S.money += 40000 * x; S.xp += 120; S.star = 1 + Math.floor(S.xp / 100); S.rel.taraftar = clamp(S.rel.taraftar + 20, 0, 100); haber(`${my} Milletler Kupası şampiyonu! ${S.p.ad} ${S.p.soyad} tarihe geçti`, 10); msg = `${my} şampiyon! Prim ${TL(40000 * x)}`; } else msg = `Tur atladınız${pen}, sırada ${TURR[T.r]}`; } }
+  return msg; }
 function endSpecial(r) {
   const f = fixture(), x = TIERX[S.tier]; let msg, pay = 0;
   S.kar.mac++; S.kar.gol += r.stats.gol; S.kar.asist += r.stats.asist;
-  if (f.tip === 'kupa') { pay = wage() + r.stats.gol * S.gol * x + r.stats.asist * S.asist * x; let win = r.score[0] > r.score[1], pen = ''; if (r.score[0] === r.score[1]) { win = Math.random() < clamp(0.5 + (r.rating - 6) * 0.08, 0.2, 0.8); pen = ' (penaltılarla)'; } msg = cupResult(win, f) + pen; }
-  else { pay = 1000 * x; S.nat.caps++; S.nat.gol += r.stats.gol; S.nat.w = S.week; S.rel.taraftar = clamp(S.rel.taraftar + 3 + r.stats.gol * 2, 0, 100); S.xp += Math.max(0, Math.round((r.rating - 5) * 8)); S.star = 1 + Math.floor(S.xp / 100); msg = `${f.meAd} ${r.score[0]} – ${r.score[1]} ${f.oppAd} · ${S.nat.caps}. milli maçın`; }
+  if (f.tip === 'kupa' || f.tip === 'avrupa') { pay = wage() + r.stats.gol * S.gol * x + r.stats.asist * S.asist * x; let win = r.score[0] > r.score[1], pen = ''; if (r.score[0] === r.score[1]) { win = Math.random() < clamp(0.5 + (r.rating - 6) * 0.08, 0.2, 0.8); pen = ' (penaltılarla)'; } msg = spResult(win, f) + pen; }
+  else { pay = 1000 * x; S.nat.caps++; S.nat.gol += r.stats.gol; S.nat.w = S.week; S.rel.taraftar = clamp(S.rel.taraftar + 3 + r.stats.gol * 2, 0, 100); S.xp += Math.max(0, Math.round((r.rating - 5) * 8)); S.star = 1 + Math.floor(S.xp / 100); msg = `${f.meAd} ${r.score[0]} – ${r.score[1]} ${f.oppAd} · ${S.nat.caps}. milli maçın`; if (S.sp && S.sp.turnuva) msg = `${f.meAd} ${r.score[0]} – ${r.score[1]} ${f.oppAd} · ` + turResult(r.score[0], r.score[1], r.rating); }
   S.money += pay; S.kar.kazanc += pay; msg += ` · ${TL(pay)}` + useBoot() + discipline(r); restAfter(r.energy);
   S.last = `${f.meK} ${r.score[0]} – ${r.score[1]} ${f.oppK} · puanın ${r.rating.toFixed(1)}`;
   nextSpecial(); save(); tab = 'durum'; view = 'hub'; render(); toast(msg);
@@ -585,8 +601,8 @@ function endSpecial(r) {
 function skipMatch() {
   const f = fixture(), g = k => { let n = 0; for (let i = 0; i < 6; i++) if (Math.random() < k) n++; return n; }, a = g(0.2 / f.diff), b = g(0.2 * f.diff), sakat = S.inj > 0; let msg;
   if (f.tip === 'lig') { addRes(S.club, S.next, a, b); simOthers(); if (sakat) { S.inj--; S.money += Math.round(wage() / 2); } else if (S.kd > 0) S.kd--; else S.ban--; weekTick(null); S.week++; msg = `Sensiz oynandı: ${f.meK} ${a} – ${b} ${f.oppK}`; if (S.week > 18) msg = seasonEnd(); pickNext(); }
-  else if (f.tip === 'kupa') { if (!sakat) { if (S.kd > 0) S.kd--; else S.ban--; } msg = 'Sensiz oynandı. ' + cupResult(a > b || (a === b && Math.random() < 0.5), f); }
-  else { S.nat.w = S.week; msg = `Milli maçı kaçırdın: ${f.meAd} ${a} – ${b} ${f.oppAd}`; }
+  else if (f.tip === 'kupa' || f.tip === 'avrupa') { if (!sakat) { if (S.kd > 0) S.kd--; else S.ban--; } msg = 'Sensiz oynandı. ' + spResult(a > b || (a === b && Math.random() < 0.5), f); }
+  else { S.nat.w = S.week; if (sakat && S.sp && S.sp.turnuva) S.inj--; msg = `Milli maçı kaçırdın: ${f.meAd} ${a} – ${b} ${f.oppAd}` + (S.sp && S.sp.turnuva ? ' · ' + turResult(a, b, 6) : ''); }
   S.last = `${f.meK} ${a} – ${b} ${f.oppK} · oynamadın`; addEnergy(25); nextSpecial(); save(); tab = 'durum'; view = S.done ? 'emekli' : 'hub'; render(); toast(msg);
 }
 const engSkill = () => ({ teknik: eff('teknik') / 100, guc: eff('guc') / 100, hiz: eff('hiz') / 100, gorus: eff('gorus') / 100, duran: eff('duran') / 100 });
@@ -594,7 +610,7 @@ const engPerk = match => ({ after: !!BOOTS[S.boots].after, d90: !!(match && BOOT
 function kickoff() {
   if (S.inj > 0 || ((S.ban > 0 || S.kd > 0) && (!S.sp || S.sp.tip !== 'milli'))) { skipMatch(); return; }
   const f = fixture(); document.body.classList.add('match');
-  window.Match.start({ me: f.meK, opp: f.oppK, meAd: f.meAd, oppAd: f.oppAd, lig: f.ust.toLocaleUpperCase('tr-TR'), colMe: f.kol[0][0], colMe2: f.kol[0][1], colOpp: f.kol[1][0], colOpp2: f.kol[1][1], look: { ten: TEN[S.p.ten], sac: SAC[S.p.sac] }, diff: f.diff, energy: S.energy / 100, bench: f.tip === 'lig' && S.rel.hoca < 25, skill: engSkill(), perk: engPerk(true), onEnd: f.tip === 'lig' ? endMatch : endSpecial });
+  window.Match.start({ me: f.meK, opp: f.oppK, meAd: f.meAd, oppAd: f.oppAd, no: S.p.no, lig: f.ust.toLocaleUpperCase('tr-TR'), colMe: f.kol[0][0], colMe2: f.kol[0][1], colOpp: f.kol[1][0], colOpp2: f.kol[1][1], look: { ten: TEN[S.p.ten], sac: SAC[S.p.sac] }, diff: f.diff, energy: S.energy / 100, bench: f.tip === 'lig' && S.rel.hoca < 25, skill: engSkill(), perk: engPerk(true), onEnd: f.tip === 'lig' ? endMatch : endSpecial });
 }
 function endMatch(r) {
   const c = club(), o = CLUBS[S.next], d = Math.round((r.rating - 6) * 2.5), x = TIERX[S.tier], pay = wage() + r.stats.gol * S.gol * x + r.stats.asist * S.asist * x + (S.sponsor ? Math.round(S.sponsor.f * imajX()) : 0), star0 = S.star;
@@ -608,7 +624,7 @@ function endMatch(r) {
   for (const k of ['menajer', 'antrenor']) if (S.staff[k] > 0) S.staff[k]--;
   const rest = 20 + (S.staff.antrenor > 0 ? 5 : 0) + restBonus();
   S.energy = clamp(Math.round(r.energy * 100) + rest, 5, 100); S.eTs = Date.now();
-  S.last = `${c.k} ${r.score[0]} – ${r.score[1]} ${o.k} · puanın ${r.rating.toFixed(1)}`;
+  S.last = `${c.s} ${r.score[0]} – ${r.score[1]} ${o.s} · puanın ${r.rating.toFixed(1)}`;
   weekTick(r);
   S.week++; let msg = `Maç kazancın ${TL(pay)}` + (gd ? ` · gider ${TL(gd)}` : '');
   msg += split + b90; if (S.week > 18) msg = seasonEnd();
@@ -647,10 +663,13 @@ function seasonEnd() {
   if (t < 2) { L[t + 1] = L[t + 1].filter(i => !upIn.includes(i)).concat(up); }
   if (t > 0) { L[t - 1] = L[t - 1].filter(i => !dnIn.includes(i)).concat(dn); }
   L[t] = L[t].filter(i => !up.includes(i) && !dn.includes(i)).concat(upIn, dnIn);
+  S.eu = t === 2 && pos <= 3 ? { in: true, alive: true, r: 0, w: 0 } : { in: false };
+  S.tur = S.nat.in && S.year % 2 === 0 ? { alive: true, r: 0, pts: 0 } : null;
   if (up.includes(S.club)) { S.tier++; msg = `Sezon bitti: ${pos}. sıra. ${lig()}'e çıktınız!`; S.money += 5000 * TIERX[S.tier]; }
   else if (dn.includes(S.club)) { S.tier--; msg = `Sezon bitti: ${pos}. sıra. ${lig()}'e düştünüz`; }
   else if (pos === 1) { msg = `Şampiyon oldunuz! ${lig()}`; S.money += 12000 * TIERX[S.tier]; }
   if (S.star >= 2 && S.age < 33 && Math.random() < 0.6) { const u2 = S.star >= 3 && Math.random() < 0.5 ? pick([0, 1, 2, 3].filter(x => x !== S.u)) : S.u, t2 = clamp(S.tier + (S.star >= 3 || u2 === S.u ? 1 : 0), 0, 2), cand = S.lg[u2][t2].filter(i => i !== S.club); S.askMove = pick(weak(cand, 5)); }
+  if (S.eu.in) msg += ' · Avrupa Kupası bileti alındı'; if (S.tur) msg += ' · Yaz: Milletler Kupası';
   S.kar.sezon++; if (pos === 1) S.kar.samp++; S.kar.tepe = Math.max(S.kar.tepe, S.tier); S.cup = { alive: true, r: 0, w: 0 }; S.nat.w = 0; S.cy = 0;
   S.week = 1; S.year++; S.age++; if (S.age >= 38) S.done = true; else if (S.age >= 33) S.askRet = true; if (S.d90.own && !S.d90.inf) S.d90.left = D90.sezon; S.table = newTable(S.lg, S.u, S.tier); S.st = { mac: 0, gol: 0, asist: 0 };
   if (S.age >= 30) for (const k of ['hiz', 'guc']) S.skills[k] = clamp(S.skills[k] - 2, 0, 99);
@@ -709,9 +728,9 @@ $.addEventListener('click', e => {
   else if (a === 'life') { lifeTab = v; }
   else if (a === 'gar') { garTab = v; } else if (a === 'cls') { carCls = v; } else if (a === 'wb') { wBrand = v; } else if (a === 'col') { selCol[t.dataset.k] = v; }
   else if (a === 'crew') { S.crew[v] = !S.crew[v]; save(); toast(S.crew[v] ? `${CREW[v].ad} işe başladı` : `${CREW[v].ad} ile yollar ayrıldı`); }
-  else if (a === 'buynew' || a === 'buyused') { const l = a === 'buyused' ? cMarket().find(x => x.lid === v) : null, m = CM(l ? l.mid : v), f = l ? l.price : m.p;
+  else if (a === 'buynew' || a === 'buyused') { const l = a === 'buyused' ? cMarket().find(x => x.lid === v) : null, m = CM(l ? l.mid : v), f = l ? l.price : cp(m);
     if (S.cars.length >= GARCAP[S.home]) { toast('Garajında yer yok · daha büyük bir eve taşın ya da araba sat'); return; } if (S.money < f) { toast('Paran yetmiyor'); return; }
-    const o = l ? { uid: 'c' + RI(0, 9999999), mid: m.id, y: l.y, km: l.km, col: l.col, val: Math.round(l.fair * (1 - l.kus * 0.08) / 100) * 100, cond: clamp((m.c === 'klasik' ? 88 : 100 - (gYear() - l.y) * 2) - l.kus * 12, 40, 100) } : { uid: 'c' + RI(0, 9999999), mid: m.id, y: gYear(), km: 0, col: selCol[m.id] || 'siyah', val: Math.round(m.p * 0.9), cond: 100 };
+    const o = l ? { uid: 'c' + RI(0, 9999999), mid: m.id, y: l.y, km: l.km, col: l.col, val: Math.round(l.fair * (1 - l.kus * 0.08) / 100) * 100, cond: clamp((m.c === 'klasik' ? 88 : 100 - (gYear() - l.y) * 2) - l.kus * 12, 40, 100) } : { uid: 'c' + RI(0, 9999999), mid: m.id, y: gYear(), km: 0, col: selCol[m.id] || 'siyah', val: Math.round(cp(m) * 0.9), cond: 100 };
     S.money -= f; S.cars.push(o); S.car = o.uid; if (l) S.cm.items = S.cm.items.filter(x => x !== l); if (m.p >= 500000) haber(`${S.p.ad} ${S.p.soyad} yeni ${m.n} arabasıyla görüldü`, 2); save(); garTab = 'benim';
     toast(l && l.kus && !l.eks ? `${m.n} alındı ama kusurlu çıktı: ${KUS[l.kus]}` : `${m.n} garajında`); }
   else if (a === 'eks') { const l = cMarket().find(x => x.lid === v), c = eksCost(l); if (S.money < c) { toast('Paran yetmiyor'); return; } S.money -= c; l.eks = true; save(); toast(`Ekspertiz: ${KUS[l.kus]}`); }
