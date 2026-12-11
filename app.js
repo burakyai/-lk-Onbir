@@ -12,126 +12,126 @@ const TL = n => `<span style="white-space:nowrap"><img alt="" src="img/ic/para.w
 // Kurgusal kulüpler (gerçek kulüp adı yok). guc: 1-5
 // 4 ülke x 3 lig x 10 kulüp. u: ülke, t: başlangıç ligi (0 alt, 2 üst), guc: lig içi güç (10 en güçlü)
 const CLUBS = [
-  { ad: "İzmir Alsancak", k: "ALSANCAK", c: ['#15171c', '#f2f4f7'], guc: 10, u: 0, t: 0 },
-  { ad: "Karşıkıyı", k: "KARŞIKIYI", c: ['#16702f', '#cf1b1b'], guc: 9, u: 0, t: 0 },
-  { ad: "Manisa Tarzan", k: "MANİSA", c: ['#cf1b1b', '#f2f4f7'], guc: 8, u: 0, t: 0 },
-  { ad: "Mersin İdman", k: "MERSİN", c: ['#cf1b1b', '#14285e'], guc: 7, u: 0, t: 0 },
-  { ad: "Diyarbakır Dicle", k: "DİCLE", c: ['#cf1b1b', '#16702f'], guc: 6, u: 0, t: 0 },
-  { ad: "Erzurum Dadaş", k: "ERZURUM", c: ['#1f4fd0', '#f2f4f7'], guc: 5, u: 0, t: 0 },
-  { ad: "Malatya Kayısı", k: "MALATYA", c: ['#f7d117', '#15171c'], guc: 4, u: 0, t: 0 },
-  { ad: "Zonguldak Kömür", k: "ZONGULDAK", c: ['#1f4fd0', '#cf1b1b'], guc: 3, u: 0, t: 0 },
-  { ad: "Giresun Fındık", k: "GİRESUN", c: ['#16702f', '#f2f4f7'], guc: 2, u: 0, t: 0 },
-  { ad: "Balıkesir Kuvva", k: "BALIKESİR", c: ['#a8121e', '#f2f4f7'], guc: 1, u: 0, t: 0 },
-  { ad: "Bursa Yeşil", k: "BURSA", c: ['#16a34a', '#f2f4f7'], guc: 10, u: 0, t: 1 },
-  { ad: "Sivas Yiğido", k: "SİVAS", c: ['#cf1b1b', '#f2f4f7'], guc: 9, u: 0, t: 1 },
-  { ad: "Rize Çaykent", k: "RİZE", c: ['#16702f', '#1f4fd0'], guc: 8, u: 0, t: 1 },
-  { ad: "Adana Demiryol", k: "ADANA", c: ['#1ea7e0', '#14285e'], guc: 7, u: 0, t: 1 },
-  { ad: "Ankara Başkent", k: "ANKARA", c: ['#f7d117', '#14285e'], guc: 6, u: 0, t: 1 },
-  { ad: "Kocaeli Körfez", k: "KOCAELİ", c: ['#16702f', '#15171c'], guc: 5, u: 0, t: 1 },
-  { ad: "Sakarya Nehir", k: "SAKARYA", c: ['#2a8f4a', '#15171c'], guc: 4, u: 0, t: 1 },
-  { ad: "Eskişehir Yıldız", k: "ESKİŞEHİR", c: ['#cf1b1b', '#15171c'], guc: 3, u: 0, t: 1 },
-  { ad: "Gaziantep Güney", k: "ANTEP", c: ['#a8121e', '#15171c'], guc: 2, u: 0, t: 1 },
-  { ad: "Denizli Horoz", k: "DENİZLİ", c: ['#1d9053', '#15171c'], guc: 1, u: 0, t: 1 },
-  { ad: "Galata SK", k: "GALATA", c: ['#f5b800', '#a8121e'], guc: 10, u: 0, t: 2 },
-  { ad: "Kadıköy FK", k: "KADIKÖY", c: ['#f7d117', '#14285e'], guc: 9, u: 0, t: 2 },
-  { ad: "Dolmabahçe JK", k: "DOLMABAHÇE", c: ['#15171c', '#f2f4f7'], guc: 8, u: 0, t: 2 },
-  { ad: "Trabzon Fırtına", k: "TRABZON", c: ['#7a1424', '#4aa3df'], guc: 7, u: 0, t: 2 },
-  { ad: "Başakkent", k: "BAŞAKKENT", c: ['#f58a0e', '#14285e'], guc: 6, u: 0, t: 2 },
-  { ad: "Samsun Kırmızı", k: "SAMSUN", c: ['#cf1b1b', '#f2f4f7'], guc: 5, u: 0, t: 2 },
-  { ad: "Güzeltepe", k: "GÜZELTEPE", c: ['#f7d117', '#cf1b1b'], guc: 4, u: 0, t: 2 },
-  { ad: "Antalya Akdeniz", k: "ANTALYA", c: ['#e0362b', '#f2f4f7'], guc: 3, u: 0, t: 2 },
-  { ad: "Konya Anadolu", k: "KONYA", c: ['#16702f', '#f2f4f7'], guc: 2, u: 0, t: 2 },
-  { ad: "Kayseri Erciyes", k: "KAYSERİ", c: ['#f5b800', '#cf1b1b'], guc: 1, u: 0, t: 2 },
-  { ad: "Bolton Whites", k: "BOLTON", c: ['#f2f4f7', '#14285e'], guc: 10, u: 1, t: 0 },
-  { ad: "Portsmouth Blues", k: "PORTSMOUTH", c: ['#1f3fa8', '#f2f4f7'], guc: 9, u: 1, t: 0 },
-  { ad: "Blackpool Tangerines", k: "BLACKPOOL", c: ['#f58a0e', '#f2f4f7'], guc: 8, u: 1, t: 0 },
-  { ad: "Bristol Robins", k: "BRISTOL", c: ['#cf1b1b', '#f2f4f7'], guc: 7, u: 1, t: 0 },
-  { ad: "Hull Tigers", k: "HULL", c: ['#f5a800', '#15171c'], guc: 6, u: 1, t: 0 },
-  { ad: "Plymouth Pilgrims", k: "PLYMOUTH", c: ['#16702f', '#f2f4f7'], guc: 5, u: 1, t: 0 },
-  { ad: "Oxford Yellows", k: "OXFORD", c: ['#f7d117', '#14285e'], guc: 4, u: 1, t: 0 },
-  { ad: "Reading Royals", k: "READING", c: ['#1f3fa8', '#f2f4f7'], guc: 3, u: 1, t: 0 },
-  { ad: "Wigan Blues", k: "WIGAN", c: ['#1f6fe0', '#f2f4f7'], guc: 2, u: 1, t: 0 },
-  { ad: "Charlton Valley", k: "CHARLTON", c: ['#cf1b1b', '#f2f4f7'], guc: 1, u: 1, t: 0 },
-  { ad: "Leeds Whites", k: "LEEDS", c: ['#f2f4f7', '#f5d313'], guc: 10, u: 1, t: 1 },
-  { ad: "Leicester Foxes", k: "LEICESTER", c: ['#1f3fa8', '#f2f4f7'], guc: 9, u: 1, t: 1 },
-  { ad: "Sheffield Blades", k: "SHEFFIELD", c: ['#cf1b1b', '#f2f4f7'], guc: 8, u: 1, t: 1 },
-  { ad: "Wearside Cats", k: "WEARSIDE", c: ['#cf1b1b', '#15171c'], guc: 7, u: 1, t: 1 },
-  { ad: "Norwich Canaries", k: "NORWICH", c: ['#f7d117', '#16702f'], guc: 6, u: 1, t: 1 },
-  { ad: "Southampton Saints", k: "SOUTHAMPTON", c: ['#cf1b1b', '#f2f4f7'], guc: 5, u: 1, t: 1 },
-  { ad: "Nottingham Reds", k: "NOTTINGHAM", c: ['#c8102e', '#f2f4f7'], guc: 4, u: 1, t: 1 },
-  { ad: "Wolverhampton Gold", k: "WOLVERHAMPTON", c: ['#f5a800', '#15171c'], guc: 3, u: 1, t: 1 },
-  { ad: "Brighton Seagulls", k: "BRIGHTON", c: ['#1f6fe0', '#f2f4f7'], guc: 2, u: 1, t: 1 },
-  { ad: "Derby Rams", k: "DERBY", c: ['#f2f4f7', '#15171c'], guc: 1, u: 1, t: 1 },
-  { ad: "Manchester Sky", k: "MAN SKY", c: ['#6cabdd', '#f2f4f7'], guc: 10, u: 1, t: 2 },
-  { ad: "Merseyside Reds", k: "MERSEY REDS", c: ['#c8102e', '#f2f4f7'], guc: 9, u: 1, t: 2 },
-  { ad: "London Cannons", k: "CANNONS", c: ['#e0362b', '#f2f4f7'], guc: 8, u: 1, t: 2 },
-  { ad: "Manchester Reds", k: "MAN REDS", c: ['#c8102e', '#15171c'], guc: 7, u: 1, t: 2 },
-  { ad: "West London Blues", k: "W. LONDON", c: ['#1f3fa8', '#f2f4f7'], guc: 6, u: 1, t: 2 },
-  { ad: "London Lilywhites", k: "LILYWHITES", c: ['#f2f4f7', '#14285e'], guc: 5, u: 1, t: 2 },
-  { ad: "Tyneside Magpies", k: "TYNESIDE", c: ['#15171c', '#f2f4f7'], guc: 4, u: 1, t: 2 },
-  { ad: "Birmingham Claret", k: "BIRMINGHAM", c: ['#7a1424', '#7cc4f2'], guc: 3, u: 1, t: 2 },
-  { ad: "East London Irons", k: "IRONS", c: ['#7a1424', '#4aa3df'], guc: 2, u: 1, t: 2 },
-  { ad: "Merseyside Blues", k: "MERSEY BLUES", c: ['#1f3fa8', '#f2f4f7'], guc: 1, u: 1, t: 2 },
-  { ad: "Córdoba Califa", k: "CÓRDOBA", c: ['#16702f', '#f2f4f7'], guc: 10, u: 2, t: 0 },
-  { ad: "Murcia Pimentón", k: "MURCIA", c: ['#cf1b1b', '#f2f4f7'], guc: 9, u: 2, t: 0 },
-  { ad: "Alicante Costa", k: "ALICANTE", c: ['#1f3fa8', '#f2f4f7'], guc: 8, u: 2, t: 0 },
-  { ad: "Salamanca Charro", k: "SALAMANCA", c: ['#f2f4f7', '#15171c'], guc: 7, u: 2, t: 0 },
-  { ad: "Logroño Rioja", k: "LOGROÑO", c: ['#cf1b1b', '#f2f4f7'], guc: 6, u: 2, t: 0 },
-  { ad: "Castellón Orellut", k: "CASTELLÓN", c: ['#15171c', '#f2f4f7'], guc: 5, u: 2, t: 0 },
-  { ad: "Huelva Decano", k: "HUELVA", c: ['#1f3fa8', '#f2f4f7'], guc: 4, u: 2, t: 0 },
-  { ad: "Badajoz Frontera", k: "BADAJOZ", c: ['#15171c', '#f2f4f7'], guc: 3, u: 2, t: 0 },
-  { ad: "Lugo Muralla", k: "LUGO", c: ['#cf1b1b', '#f2f4f7'], guc: 2, u: 2, t: 0 },
-  { ad: "Burgos Castilla", k: "BURGOS", c: ['#f2f4f7', '#15171c'], guc: 1, u: 2, t: 0 },
-  { ad: "Zaragoza Maño", k: "ZARAGOZA", c: ['#f2f4f7', '#1f3fa8'], guc: 10, u: 2, t: 1 },
-  { ad: "Gijón Rojiblanco", k: "GIJÓN", c: ['#cf1b1b', '#f2f4f7'], guc: 9, u: 2, t: 1 },
-  { ad: "Oviedo Azul", k: "OVIEDO", c: ['#1f3fa8', '#f2f4f7'], guc: 8, u: 2, t: 1 },
-  { ad: "Málaga Costa", k: "MÁLAGA", c: ['#4aa3df', '#f2f4f7'], guc: 7, u: 2, t: 1 },
-  { ad: "Tenerife Isla", k: "TENERIFE", c: ['#f2f4f7', '#1f3fa8'], guc: 6, u: 2, t: 1 },
-  { ad: "Valladolid Pucela", k: "VALLADOLID", c: ['#5f22a6', '#f2f4f7'], guc: 5, u: 2, t: 1 },
-  { ad: "Cádiz Amarillo", k: "CÁDIZ", c: ['#f7d117', '#1f3fa8'], guc: 4, u: 2, t: 1 },
-  { ad: "Granada Nazarí", k: "GRANADA", c: ['#cf1b1b', '#f2f4f7'], guc: 3, u: 2, t: 1 },
-  { ad: "Valencia Granota", k: "GRANOTA", c: ['#1f3fa8', '#a50044'], guc: 2, u: 2, t: 1 },
-  { ad: "Santander Montaña", k: "SANTANDER", c: ['#16702f', '#f2f4f7'], guc: 1, u: 2, t: 1 },
-  { ad: "Madrid Blancos", k: "MADRID BLANCOS", c: ['#f2f4f7', '#c9a227'], guc: 10, u: 2, t: 2 },
-  { ad: "Catalunya Blaugrana", k: "CATALUNYA", c: ['#a50044', '#1f3fa8'], guc: 9, u: 2, t: 2 },
-  { ad: "Madrid Rojiblanco", k: "ROJIBLANCO", c: ['#cf1b1b', '#f2f4f7'], guc: 8, u: 2, t: 2 },
-  { ad: "Bilbao Leones", k: "BILBAO", c: ['#cf1b1b', '#f2f4f7'], guc: 7, u: 2, t: 2 },
-  { ad: "Sevilla Nervión", k: "SEVILLA", c: ['#f2f4f7', '#cf1b1b'], guc: 6, u: 2, t: 2 },
-  { ad: "Villarreal Amarillo", k: "VILLARREAL", c: ['#f7d117', '#14285e'], guc: 5, u: 2, t: 2 },
-  { ad: "Donostia Txuri", k: "DONOSTIA", c: ['#1f6fe0', '#f2f4f7'], guc: 4, u: 2, t: 2 },
-  { ad: "Sevilla Verdiblanco", k: "VERDIBLANCO", c: ['#16a34a', '#f2f4f7'], guc: 3, u: 2, t: 2 },
-  { ad: "Valencia Naranja", k: "VALENCIA", c: ['#f2f4f7', '#f58a0e'], guc: 2, u: 2, t: 2 },
-  { ad: "Vigo Celeste", k: "VIGO", c: ['#7cc4f2', '#f2f4f7'], guc: 1, u: 2, t: 2 },
-  { ad: "Dresden Gelb", k: "DRESDEN", c: ['#f7d117', '#15171c'], guc: 10, u: 3, t: 0 },
-  { ad: "Rostock Kogge", k: "ROSTOCK", c: ['#1f6fe0', '#f2f4f7'], guc: 9, u: 3, t: 0 },
-  { ad: "München Löwen", k: "LÖWEN", c: ['#7cc4f2', '#f2f4f7'], guc: 8, u: 3, t: 0 },
-  { ad: "Duisburg Zebra", k: "DUISBURG", c: ['#1f3fa8', '#f2f4f7'], guc: 7, u: 3, t: 0 },
-  { ad: "Aachen Tivoli", k: "AACHEN", c: ['#f7d117', '#15171c'], guc: 6, u: 3, t: 0 },
-  { ad: "Essen Rotweiss", k: "ESSEN", c: ['#cf1b1b', '#f2f4f7'], guc: 5, u: 3, t: 0 },
-  { ad: "Saarbrücken Saar", k: "SAARBRÜCKEN", c: ['#1f3fa8', '#15171c'], guc: 4, u: 3, t: 0 },
-  { ad: "Osnabrück Lila", k: "OSNABRÜCK", c: ['#5f22a6', '#f2f4f7'], guc: 3, u: 3, t: 0 },
-  { ad: "Mannheim Waldhof", k: "MANNHEIM", c: ['#1f3fa8', '#15171c'], guc: 2, u: 3, t: 0 },
-  { ad: "Magdeburg Elbe", k: "MAGDEBURG", c: ['#1f6fe0', '#f2f4f7'], guc: 1, u: 3, t: 0 },
-  { ad: "Hamburg Rothosen", k: "HAMBURG", c: ['#f2f4f7', '#0a3f86'], guc: 10, u: 3, t: 1 },
-  { ad: "Gelsenkirchen Königsblau", k: "GELSENKIRCHEN", c: ['#004d9d', '#f2f4f7'], guc: 9, u: 3, t: 1 },
-  { ad: "Köln Geissbock", k: "KÖLN", c: ['#f2f4f7', '#ed1c24'], guc: 8, u: 3, t: 1 },
-  { ad: "Berlin Blauweiss", k: "BERLIN", c: ['#005ca9', '#f2f4f7'], guc: 7, u: 3, t: 1 },
-  { ad: "Hannover Rot", k: "HANNOVER", c: ['#cf1b1b', '#15171c'], guc: 6, u: 3, t: 1 },
-  { ad: "Nürnberg Club", k: "NÜRNBERG", c: ['#7a1424', '#f2f4f7'], guc: 5, u: 3, t: 1 },
-  { ad: "Düsseldorf Rotweiss", k: "DÜSSELDORF", c: ['#cf1b1b', '#f2f4f7'], guc: 4, u: 3, t: 1 },
-  { ad: "Kaiserslautern Teufel", k: "LAUTERN", c: ['#b01226', '#f2f4f7'], guc: 3, u: 3, t: 1 },
-  { ad: "Karlsruhe Blau", k: "KARLSRUHE", c: ['#1f3fa8', '#f2f4f7'], guc: 2, u: 3, t: 1 },
-  { ad: "Hamburg Kiez", k: "KIEZ", c: ['#6b4a2f', '#f2f4f7'], guc: 1, u: 3, t: 1 },
-  { ad: "München Rot", k: "MÜNCHEN", c: ['#dc052d', '#f2f4f7'], guc: 10, u: 3, t: 2 },
-  { ad: "Leverkusen Werk", k: "LEVERKUSEN", c: ['#e32221', '#15171c'], guc: 9, u: 3, t: 2 },
-  { ad: "Dortmund Schwarzgelb", k: "DORTMUND", c: ['#fde100', '#15171c'], guc: 8, u: 3, t: 2 },
-  { ad: "Leipzig Weiss", k: "LEIPZIG", c: ['#f2f4f7', '#dd0741'], guc: 7, u: 3, t: 2 },
-  { ad: "Frankfurt Adler", k: "FRANKFURT", c: ['#15171c', '#e1000f'], guc: 6, u: 3, t: 2 },
-  { ad: "Stuttgart Brustring", k: "STUTTGART", c: ['#f2f4f7', '#e32219'], guc: 5, u: 3, t: 2 },
-  { ad: "Gladbach Fohlen", k: "GLADBACH", c: ['#f2f4f7', '#16a34a'], guc: 4, u: 3, t: 2 },
-  { ad: "Wolfsburg Grün", k: "WOLFSBURG", c: ['#65b32e', '#f2f4f7'], guc: 3, u: 3, t: 2 },
-  { ad: "Bremen Grünweiss", k: "BREMEN", c: ['#1d9053', '#f2f4f7'], guc: 2, u: 3, t: 2 },
-  { ad: "Freiburg Breisgau", k: "FREIBURG", c: ['#cf1b1b', '#15171c'], guc: 1, u: 3, t: 2 }
+  { ad: "İzmir Alsancak", s: "ALS", k: "ALSANCAK", c: ['#15171c', '#f2f4f7'], guc: 10, u: 0, t: 0 },
+  { ad: "Karşıkıyı", s: "KSK", k: "KARŞIKIYI", c: ['#16702f', '#cf1b1b'], guc: 9, u: 0, t: 0 },
+  { ad: "Manisa Tarzan", s: "MAN", k: "MANİSA", c: ['#cf1b1b', '#f2f4f7'], guc: 8, u: 0, t: 0 },
+  { ad: "Mersin İdman", s: "MİY", k: "MERSİN", c: ['#cf1b1b', '#14285e'], guc: 7, u: 0, t: 0 },
+  { ad: "Diyarbakır Dicle", s: "DİC", k: "DİCLE", c: ['#cf1b1b', '#16702f'], guc: 6, u: 0, t: 0 },
+  { ad: "Erzurum Dadaş", s: "ERZ", k: "ERZURUM", c: ['#1f4fd0', '#f2f4f7'], guc: 5, u: 0, t: 0 },
+  { ad: "Malatya Kayısı", s: "MAL", k: "MALATYA", c: ['#f7d117', '#15171c'], guc: 4, u: 0, t: 0 },
+  { ad: "Zonguldak Kömür", s: "ZON", k: "ZONGULDAK", c: ['#1f4fd0', '#cf1b1b'], guc: 3, u: 0, t: 0 },
+  { ad: "Giresun Fındık", s: "GİR", k: "GİRESUN", c: ['#16702f', '#f2f4f7'], guc: 2, u: 0, t: 0 },
+  { ad: "Balıkesir Kuvva", s: "BAL", k: "BALIKESİR", c: ['#a8121e', '#f2f4f7'], guc: 1, u: 0, t: 0 },
+  { ad: "Bursa Yeşil", s: "BUR", k: "BURSA", c: ['#16a34a', '#f2f4f7'], guc: 10, u: 0, t: 1 },
+  { ad: "Sivas Yiğido", s: "SVS", k: "SİVAS", c: ['#cf1b1b', '#f2f4f7'], guc: 9, u: 0, t: 1 },
+  { ad: "Rize Çaykent", s: "RİZ", k: "RİZE", c: ['#16702f', '#1f4fd0'], guc: 8, u: 0, t: 1 },
+  { ad: "Adana Demiryol", s: "ADS", k: "ADANA", c: ['#1ea7e0', '#14285e'], guc: 7, u: 0, t: 1 },
+  { ad: "Ankara Başkent", s: "ANK", k: "ANKARA", c: ['#f7d117', '#14285e'], guc: 6, u: 0, t: 1 },
+  { ad: "Kocaeli Körfez", s: "KOC", k: "KOCAELİ", c: ['#16702f', '#15171c'], guc: 5, u: 0, t: 1 },
+  { ad: "Sakarya Nehir", s: "SAK", k: "SAKARYA", c: ['#2a8f4a', '#15171c'], guc: 4, u: 0, t: 1 },
+  { ad: "Eskişehir Yıldız", s: "ESK", k: "ESKİŞEHİR", c: ['#cf1b1b', '#15171c'], guc: 3, u: 0, t: 1 },
+  { ad: "Gaziantep Güney", s: "GAZ", k: "ANTEP", c: ['#a8121e', '#15171c'], guc: 2, u: 0, t: 1 },
+  { ad: "Denizli Horoz", s: "DEN", k: "DENİZLİ", c: ['#1d9053', '#15171c'], guc: 1, u: 0, t: 1 },
+  { ad: "Galata SK", s: "GS", k: "GALATA", c: ['#f5b800', '#a8121e'], guc: 10, u: 0, t: 2 },
+  { ad: "Kadıköy FK", s: "KFK", k: "KADIKÖY", c: ['#f7d117', '#14285e'], guc: 9, u: 0, t: 2 },
+  { ad: "Dolmabahçe JK", s: "DJK", k: "DOLMABAHÇE", c: ['#15171c', '#f2f4f7'], guc: 8, u: 0, t: 2 },
+  { ad: "Trabzon Fırtına", s: "TF", k: "TRABZON", c: ['#7a1424', '#4aa3df'], guc: 7, u: 0, t: 2 },
+  { ad: "Başakkent", s: "BŞK", k: "BAŞAKKENT", c: ['#f58a0e', '#14285e'], guc: 6, u: 0, t: 2 },
+  { ad: "Samsun Kırmızı", s: "SMS", k: "SAMSUN", c: ['#cf1b1b', '#f2f4f7'], guc: 5, u: 0, t: 2 },
+  { ad: "Güzeltepe", s: "GZT", k: "GÜZELTEPE", c: ['#f7d117', '#cf1b1b'], guc: 4, u: 0, t: 2 },
+  { ad: "Antalya Akdeniz", s: "ANT", k: "ANTALYA", c: ['#e0362b', '#f2f4f7'], guc: 3, u: 0, t: 2 },
+  { ad: "Konya Anadolu", s: "KON", k: "KONYA", c: ['#16702f', '#f2f4f7'], guc: 2, u: 0, t: 2 },
+  { ad: "Kayseri Erciyes", s: "KYS", k: "KAYSERİ", c: ['#f5b800', '#cf1b1b'], guc: 1, u: 0, t: 2 },
+  { ad: "Bolton Whites", s: "BOL", k: "BOLTON", c: ['#f2f4f7', '#14285e'], guc: 10, u: 1, t: 0 },
+  { ad: "Portsmouth Blues", s: "POR", k: "PORTSMOUTH", c: ['#1f3fa8', '#f2f4f7'], guc: 9, u: 1, t: 0 },
+  { ad: "Blackpool Tangerines", s: "BLP", k: "BLACKPOOL", c: ['#f58a0e', '#f2f4f7'], guc: 8, u: 1, t: 0 },
+  { ad: "Bristol Robins", s: "BRS", k: "BRISTOL", c: ['#cf1b1b', '#f2f4f7'], guc: 7, u: 1, t: 0 },
+  { ad: "Hull Tigers", s: "HUL", k: "HULL", c: ['#f5a800', '#15171c'], guc: 6, u: 1, t: 0 },
+  { ad: "Plymouth Pilgrims", s: "PLY", k: "PLYMOUTH", c: ['#16702f', '#f2f4f7'], guc: 5, u: 1, t: 0 },
+  { ad: "Oxford Yellows", s: "OXF", k: "OXFORD", c: ['#f7d117', '#14285e'], guc: 4, u: 1, t: 0 },
+  { ad: "Reading Royals", s: "REA", k: "READING", c: ['#1f3fa8', '#f2f4f7'], guc: 3, u: 1, t: 0 },
+  { ad: "Wigan Blues", s: "WIG", k: "WIGAN", c: ['#1f6fe0', '#f2f4f7'], guc: 2, u: 1, t: 0 },
+  { ad: "Charlton Valley", s: "CHA", k: "CHARLTON", c: ['#cf1b1b', '#f2f4f7'], guc: 1, u: 1, t: 0 },
+  { ad: "Leeds Whites", s: "LEE", k: "LEEDS", c: ['#f2f4f7', '#f5d313'], guc: 10, u: 1, t: 1 },
+  { ad: "Leicester Foxes", s: "LEI", k: "LEICESTER", c: ['#1f3fa8', '#f2f4f7'], guc: 9, u: 1, t: 1 },
+  { ad: "Sheffield Blades", s: "SHE", k: "SHEFFIELD", c: ['#cf1b1b', '#f2f4f7'], guc: 8, u: 1, t: 1 },
+  { ad: "Wearside Cats", s: "WEA", k: "WEARSIDE", c: ['#cf1b1b', '#15171c'], guc: 7, u: 1, t: 1 },
+  { ad: "Norwich Canaries", s: "NOR", k: "NORWICH", c: ['#f7d117', '#16702f'], guc: 6, u: 1, t: 1 },
+  { ad: "Southampton Saints", s: "SOU", k: "SOUTHAMPTON", c: ['#cf1b1b', '#f2f4f7'], guc: 5, u: 1, t: 1 },
+  { ad: "Nottingham Reds", s: "NOT", k: "NOTTINGHAM", c: ['#c8102e', '#f2f4f7'], guc: 4, u: 1, t: 1 },
+  { ad: "Wolverhampton Gold", s: "WOL", k: "WOLVERHAMPTON", c: ['#f5a800', '#15171c'], guc: 3, u: 1, t: 1 },
+  { ad: "Brighton Seagulls", s: "BRI", k: "BRIGHTON", c: ['#1f6fe0', '#f2f4f7'], guc: 2, u: 1, t: 1 },
+  { ad: "Derby Rams", s: "DER", k: "DERBY", c: ['#f2f4f7', '#15171c'], guc: 1, u: 1, t: 1 },
+  { ad: "Manchester Sky", s: "MCS", k: "MAN SKY", c: ['#6cabdd', '#f2f4f7'], guc: 10, u: 1, t: 2 },
+  { ad: "Merseyside Reds", s: "MSR", k: "MERSEY REDS", c: ['#c8102e', '#f2f4f7'], guc: 9, u: 1, t: 2 },
+  { ad: "London Cannons", s: "LC", k: "CANNONS", c: ['#e0362b', '#f2f4f7'], guc: 8, u: 1, t: 2 },
+  { ad: "Manchester Reds", s: "MR", k: "MAN REDS", c: ['#c8102e', '#15171c'], guc: 7, u: 1, t: 2 },
+  { ad: "West London Blues", s: "WLB", k: "W. LONDON", c: ['#1f3fa8', '#f2f4f7'], guc: 6, u: 1, t: 2 },
+  { ad: "London Lilywhites", s: "LLW", k: "LILYWHITES", c: ['#f2f4f7', '#14285e'], guc: 5, u: 1, t: 2 },
+  { ad: "Tyneside Magpies", s: "TYN", k: "TYNESIDE", c: ['#15171c', '#f2f4f7'], guc: 4, u: 1, t: 2 },
+  { ad: "Birmingham Claret", s: "BIR", k: "BIRMINGHAM", c: ['#7a1424', '#7cc4f2'], guc: 3, u: 1, t: 2 },
+  { ad: "East London Irons", s: "ELI", k: "IRONS", c: ['#7a1424', '#4aa3df'], guc: 2, u: 1, t: 2 },
+  { ad: "Merseyside Blues", s: "MSB", k: "MERSEY BLUES", c: ['#1f3fa8', '#f2f4f7'], guc: 1, u: 1, t: 2 },
+  { ad: "Córdoba Califa", s: "COR", k: "CÓRDOBA", c: ['#16702f', '#f2f4f7'], guc: 10, u: 2, t: 0 },
+  { ad: "Murcia Pimentón", s: "MUR", k: "MURCIA", c: ['#cf1b1b', '#f2f4f7'], guc: 9, u: 2, t: 0 },
+  { ad: "Alicante Costa", s: "ALI", k: "ALICANTE", c: ['#1f3fa8', '#f2f4f7'], guc: 8, u: 2, t: 0 },
+  { ad: "Salamanca Charro", s: "SAL", k: "SALAMANCA", c: ['#f2f4f7', '#15171c'], guc: 7, u: 2, t: 0 },
+  { ad: "Logroño Rioja", s: "LOG", k: "LOGROÑO", c: ['#cf1b1b', '#f2f4f7'], guc: 6, u: 2, t: 0 },
+  { ad: "Castellón Orellut", s: "CAS", k: "CASTELLÓN", c: ['#15171c', '#f2f4f7'], guc: 5, u: 2, t: 0 },
+  { ad: "Huelva Decano", s: "HUE", k: "HUELVA", c: ['#1f3fa8', '#f2f4f7'], guc: 4, u: 2, t: 0 },
+  { ad: "Badajoz Frontera", s: "BAD", k: "BADAJOZ", c: ['#15171c', '#f2f4f7'], guc: 3, u: 2, t: 0 },
+  { ad: "Lugo Muralla", s: "LUG", k: "LUGO", c: ['#cf1b1b', '#f2f4f7'], guc: 2, u: 2, t: 0 },
+  { ad: "Burgos Castilla", s: "BUR", k: "BURGOS", c: ['#f2f4f7', '#15171c'], guc: 1, u: 2, t: 0 },
+  { ad: "Zaragoza Maño", s: "ZAR", k: "ZARAGOZA", c: ['#f2f4f7', '#1f3fa8'], guc: 10, u: 2, t: 1 },
+  { ad: "Gijón Rojiblanco", s: "GIJ", k: "GIJÓN", c: ['#cf1b1b', '#f2f4f7'], guc: 9, u: 2, t: 1 },
+  { ad: "Oviedo Azul", s: "OVI", k: "OVIEDO", c: ['#1f3fa8', '#f2f4f7'], guc: 8, u: 2, t: 1 },
+  { ad: "Málaga Costa", s: "MAL", k: "MÁLAGA", c: ['#4aa3df', '#f2f4f7'], guc: 7, u: 2, t: 1 },
+  { ad: "Tenerife Isla", s: "TEN", k: "TENERIFE", c: ['#f2f4f7', '#1f3fa8'], guc: 6, u: 2, t: 1 },
+  { ad: "Valladolid Pucela", s: "VLL", k: "VALLADOLID", c: ['#5f22a6', '#f2f4f7'], guc: 5, u: 2, t: 1 },
+  { ad: "Cádiz Amarillo", s: "CAD", k: "CÁDIZ", c: ['#f7d117', '#1f3fa8'], guc: 4, u: 2, t: 1 },
+  { ad: "Granada Nazarí", s: "GRA", k: "GRANADA", c: ['#cf1b1b', '#f2f4f7'], guc: 3, u: 2, t: 1 },
+  { ad: "Valencia Granota", s: "VGR", k: "GRANOTA", c: ['#1f3fa8', '#a50044'], guc: 2, u: 2, t: 1 },
+  { ad: "Santander Montaña", s: "SAN", k: "SANTANDER", c: ['#16702f', '#f2f4f7'], guc: 1, u: 2, t: 1 },
+  { ad: "Madrid Blancos", s: "MB", k: "MADRID BLANCOS", c: ['#f2f4f7', '#c9a227'], guc: 10, u: 2, t: 2 },
+  { ad: "Catalunya Blaugrana", s: "CAT", k: "CATALUNYA", c: ['#a50044', '#1f3fa8'], guc: 9, u: 2, t: 2 },
+  { ad: "Madrid Rojiblanco", s: "MRJ", k: "ROJIBLANCO", c: ['#cf1b1b', '#f2f4f7'], guc: 8, u: 2, t: 2 },
+  { ad: "Bilbao Leones", s: "BIL", k: "BILBAO", c: ['#cf1b1b', '#f2f4f7'], guc: 7, u: 2, t: 2 },
+  { ad: "Sevilla Nervión", s: "SEV", k: "SEVILLA", c: ['#f2f4f7', '#cf1b1b'], guc: 6, u: 2, t: 2 },
+  { ad: "Villarreal Amarillo", s: "VIL", k: "VILLARREAL", c: ['#f7d117', '#14285e'], guc: 5, u: 2, t: 2 },
+  { ad: "Donostia Txuri", s: "DON", k: "DONOSTIA", c: ['#1f6fe0', '#f2f4f7'], guc: 4, u: 2, t: 2 },
+  { ad: "Sevilla Verdiblanco", s: "SVB", k: "VERDIBLANCO", c: ['#16a34a', '#f2f4f7'], guc: 3, u: 2, t: 2 },
+  { ad: "Valencia Naranja", s: "VAL", k: "VALENCIA", c: ['#f2f4f7', '#f58a0e'], guc: 2, u: 2, t: 2 },
+  { ad: "Vigo Celeste", s: "VIG", k: "VIGO", c: ['#7cc4f2', '#f2f4f7'], guc: 1, u: 2, t: 2 },
+  { ad: "Dresden Gelb", s: "DRE", k: "DRESDEN", c: ['#f7d117', '#15171c'], guc: 10, u: 3, t: 0 },
+  { ad: "Rostock Kogge", s: "ROS", k: "ROSTOCK", c: ['#1f6fe0', '#f2f4f7'], guc: 9, u: 3, t: 0 },
+  { ad: "München Löwen", s: "ML", k: "LÖWEN", c: ['#7cc4f2', '#f2f4f7'], guc: 8, u: 3, t: 0 },
+  { ad: "Duisburg Zebra", s: "DUI", k: "DUISBURG", c: ['#1f3fa8', '#f2f4f7'], guc: 7, u: 3, t: 0 },
+  { ad: "Aachen Tivoli", s: "AAC", k: "AACHEN", c: ['#f7d117', '#15171c'], guc: 6, u: 3, t: 0 },
+  { ad: "Essen Rotweiss", s: "ESS", k: "ESSEN", c: ['#cf1b1b', '#f2f4f7'], guc: 5, u: 3, t: 0 },
+  { ad: "Saarbrücken Saar", s: "SAA", k: "SAARBRÜCKEN", c: ['#1f3fa8', '#15171c'], guc: 4, u: 3, t: 0 },
+  { ad: "Osnabrück Lila", s: "OSN", k: "OSNABRÜCK", c: ['#5f22a6', '#f2f4f7'], guc: 3, u: 3, t: 0 },
+  { ad: "Mannheim Waldhof", s: "MAN", k: "MANNHEIM", c: ['#1f3fa8', '#15171c'], guc: 2, u: 3, t: 0 },
+  { ad: "Magdeburg Elbe", s: "MAG", k: "MAGDEBURG", c: ['#1f6fe0', '#f2f4f7'], guc: 1, u: 3, t: 0 },
+  { ad: "Hamburg Rothosen", s: "HR", k: "HAMBURG", c: ['#f2f4f7', '#0a3f86'], guc: 10, u: 3, t: 1 },
+  { ad: "Gelsenkirchen Königsblau", s: "GEL", k: "GELSENKIRCHEN", c: ['#004d9d', '#f2f4f7'], guc: 9, u: 3, t: 1 },
+  { ad: "Köln Geissbock", s: "KÖL", k: "KÖLN", c: ['#f2f4f7', '#ed1c24'], guc: 8, u: 3, t: 1 },
+  { ad: "Berlin Blauweiss", s: "BER", k: "BERLIN", c: ['#005ca9', '#f2f4f7'], guc: 7, u: 3, t: 1 },
+  { ad: "Hannover Rot", s: "HAN", k: "HANNOVER", c: ['#cf1b1b', '#15171c'], guc: 6, u: 3, t: 1 },
+  { ad: "Nürnberg Club", s: "NÜR", k: "NÜRNBERG", c: ['#7a1424', '#f2f4f7'], guc: 5, u: 3, t: 1 },
+  { ad: "Düsseldorf Rotweiss", s: "DÜS", k: "DÜSSELDORF", c: ['#cf1b1b', '#f2f4f7'], guc: 4, u: 3, t: 1 },
+  { ad: "Kaiserslautern Teufel", s: "KAI", k: "LAUTERN", c: ['#b01226', '#f2f4f7'], guc: 3, u: 3, t: 1 },
+  { ad: "Karlsruhe Blau", s: "KAR", k: "KARLSRUHE", c: ['#1f3fa8', '#f2f4f7'], guc: 2, u: 3, t: 1 },
+  { ad: "Hamburg Kiez", s: "HK", k: "KIEZ", c: ['#6b4a2f', '#f2f4f7'], guc: 1, u: 3, t: 1 },
+  { ad: "München Rot", s: "MR", k: "MÜNCHEN", c: ['#dc052d', '#f2f4f7'], guc: 10, u: 3, t: 2 },
+  { ad: "Leverkusen Werk", s: "LEV", k: "LEVERKUSEN", c: ['#e32221', '#15171c'], guc: 9, u: 3, t: 2 },
+  { ad: "Dortmund Schwarzgelb", s: "DOR", k: "DORTMUND", c: ['#fde100', '#15171c'], guc: 8, u: 3, t: 2 },
+  { ad: "Leipzig Weiss", s: "LEI", k: "LEIPZIG", c: ['#f2f4f7', '#dd0741'], guc: 7, u: 3, t: 2 },
+  { ad: "Frankfurt Adler", s: "FRA", k: "FRANKFURT", c: ['#15171c', '#e1000f'], guc: 6, u: 3, t: 2 },
+  { ad: "Stuttgart Brustring", s: "STU", k: "STUTTGART", c: ['#f2f4f7', '#e32219'], guc: 5, u: 3, t: 2 },
+  { ad: "Gladbach Fohlen", s: "GLA", k: "GLADBACH", c: ['#f2f4f7', '#16a34a'], guc: 4, u: 3, t: 2 },
+  { ad: "Wolfsburg Grün", s: "WOB", k: "WOLFSBURG", c: ['#65b32e', '#f2f4f7'], guc: 3, u: 3, t: 2 },
+  { ad: "Bremen Grünweiss", s: "BRE", k: "BREMEN", c: ['#1d9053', '#f2f4f7'], guc: 2, u: 3, t: 2 },
+  { ad: "Freiburg Breisgau", s: "FRE", k: "FREIBURG", c: ['#cf1b1b', '#15171c'], guc: 1, u: 3, t: 2 }
 ];
 CLUBS.forEach((c, i) => c.i = i);
 const COUNTRY = [{ ad: "Türkiye", ligs: ["2. Lig", "1. Lig", "Süper Lig"] }, { ad: "İngiltere", ligs: ["3. Lig", "2. Lig", "Premier Lig"] }, { ad: "İspanya", ligs: ["3. Lig", "2. Lig", "Primera Lig"] }, { ad: "Almanya", ligs: ["3. Lig", "2. Lig", "Bundes Lig"] }], TIERX = [1, 2.2, 5];
@@ -248,16 +248,22 @@ const CUPW = [4, 8, 12, 16], CUPR = ['Son 16', 'Çeyrek final', 'Yarı final', '
 const NATIONS = [{ ad: 'Türkiye', k: 'TÜRKİYE', c: ['#e0362b', '#f2f4f7'] }, { ad: 'Almanya', k: 'ALMANYA', c: ['#f2f4f7', '#15171c'] }, { ad: 'Hollanda', k: 'HOLLANDA', c: ['#f58a0e', '#f2f4f7'] }, { ad: 'Fransa', k: 'FRANSA', c: ['#1f3fa8', '#f2f4f7'] }, { ad: 'Azerbaycan', k: 'AZERBAYCAN', c: ['#1ea7e0', '#e0362b'] }, { ad: 'Bosna Hersek', k: 'BOSNA', c: ['#1f3fa8', '#f5c518'] },
   { ad: 'İtalya', k: 'İTALYA', c: ['#2f6fe0', '#f2f4f7'] }, { ad: 'İspanya', k: 'İSPANYA', c: ['#c8102e', '#1f3fa8'] }, { ad: 'Portekiz', k: 'PORTEKİZ', c: ['#a3122b', '#0f6b3a'] }, { ad: 'Brezilya', k: 'BREZİLYA', c: ['#f5d313', '#1f3fa8'] }, { ad: 'Arjantin', k: 'ARJANTİN', c: ['#7cc4f2', '#15171c'] }, { ad: 'Hırvatistan', k: 'HIRVATİSTAN', c: ['#f2f4f7', '#e0362b'] }, { ad: 'Belçika', k: 'BELÇİKA', c: ['#b01226', '#15171c'] }];
 const TEN = ['#f1c9a5', '#dba77e', '#b37a50', '#7a4a2b'], SAC = ['#3b2616', '#15120f', '#a8743a', '#d9b56a', '#8a2f16'];
-let S = load();
-let view = 'title', step = 0, draft = null, tab = 'durum', shopTab = 'icecek', lifeTab = 'ben', garTab = 'benim', carCls = 'ekonomi', wBrand = 'Regalis', selCol = {}, toastT = null, ev = null;
+let S = null;
+let view = 'title', step = 0, draft = null, tab = 'durum', shopTab = 'icecek', delAsk = -1, lifeTab = 'ben', garTab = 'benim', carCls = 'ekonomi', wBrand = 'Regalis', selCol = {}, toastT = null, ev = null;
 
-function load() { try { const j = JSON.parse(localStorage.getItem(KEY)); return j && j.v === 1 ? fix(j) : null; } catch (e) { return null; } }
+// Beş kayıt yuvası: 0. yuva eski tek kaydın anahtarını kullanır, böylece eski kariyer kaybolmaz.
+const SLOTS = 5, slotKey = i => i ? KEY + '_s' + i : KEY;
+let slot = 0; try { slot = clamp(+localStorage.getItem('onbir_slot') || 0, 0, SLOTS - 1); } catch (e) { /* depolama yoksa 0. yuva */ }
+function raw(i) { try { const j = JSON.parse(localStorage.getItem(slotKey(i))); return j && j.v === 1 ? j : null; } catch (e) { return null; } }
+function load(i) { const j = raw(i == null ? slot : i); try { return j ? fix(j) : null; } catch (e) { return null; } }
+function useSlot(i) { slot = i; try { localStorage.setItem('onbir_slot', String(i)); } catch (e) { /* yok say */ } S = load(i); }
+S = load();
 function fix(j) { j.lv = j.lv || { sut: 1, pas: 1, teknik: 1, duran: 1, hiz: 1 }; j.items = j.items || []; j.staff = j.staff || { menajer: 0, antrenor: 0 }; j.boots = j.boots || 0; j.own = j.own || [...new Set([0, j.boots])]; j.d90 = j.d90 || { own: false, inf: false, left: 0 }; j.tcans = j.tcans || 0;
   if (j.home == null) { j.home = j.items.includes('ev1') ? 1 : 0; j.cars = [j.items.includes('sct') && 'sct', j.items.includes('oto') && 'hb'].filter(Boolean); j.items = j.items.filter(x => !['ev1', 'sct', 'oto'].includes(x)); j.car = j.cars[j.cars.length - 1] || null; j.fam = { ev: false }; j.kids = 0; } if (j.partner && j.partner.st == null) j.partner.st = 0;
   if (j.cars.some(c => typeof c === 'string')) { const cur = j.car; j.cars = j.cars.map((c, i) => { const m = CM(c); return { uid: 'c' + i + Math.floor(Math.random() * 99999), mid: m.id, y: 2024 + (j.year || 1), km: 20000, col: 'siyah', val: Math.round(m.p * 0.85), cond: 90 }; }); j.car = (j.cars.find(o => o.mid === CM(cur).id) || j.cars[0] || {}).uid || null; }
   j.crew = j.crew || { sofor: false, asistan: false }; j.kd = j.kd || 0; j.alk = j.alk || 0; if (j.imaj == null) j.imaj = 50; j.mag = j.mag || []; j.watches = j.watches || []; j.wm = j.wm || {}; j.out = j.out || { k: 0, n: 0 };
   if (!j.lg) { j.lg = newLg(); j.u = 0; j.tier = Math.min(2, j.tier || 0); j.club = j.lg[0][j.tier][(j.club || 0) % 10]; j.table = newTable(j.lg, 0, j.tier); const r = j.lg[0][j.tier].filter(i => i !== j.club); j.next = r[Math.floor(Math.random() * r.length)]; j.sp = null; } /* eski kayıt: Türkiye liglerine taşı */ j.cy = j.cy || 0; j.ban = j.ban || 0; j.inj = j.inj || 0; j.cup = j.cup || { alive: true, r: 0, w: 0 }; j.nat = j.nat || { in: false, caps: 0, gol: 0, w: 0 }; if (j.sp === undefined) j.sp = null; j.st = j.st || { mac: 0, gol: 0, asist: 0 }; j.kar = j.kar || { mac: j.st.mac, gol: j.st.gol, asist: j.st.asist, sezon: (j.year || 1) - 1, kupa: 0, samp: 0, kazanc: 0, tepe: j.tier || 0 }; if (j.p) { j.p.ten = j.p.ten || 0; j.p.sac = j.p.sac || 0; j.p.no = j.p.no || 9; } j.tier = j.tier || 0; j.eTs = j.eTs || Date.now(); if (j.partner === undefined) j.partner = null; if (j.sponsor === undefined) j.sponsor = null; j.rel = Object.assign({ hoca: 40, takim: 40, taraftar: 30 }, j.rel); return j; }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* kayıt yoksa oyun yine çalışır */ } }
+function save() { try { localStorage.setItem(slotKey(slot), JSON.stringify(S)); } catch (e) { /* kayıt yoksa oyun yine çalışır */ } }
 function toast(t) { document.querySelectorAll('.toast').forEach(e => e.remove()); const d = document.createElement('div'); d.className = 'toast'; d.innerHTML = t; document.body.appendChild(d); clearTimeout(toastT); toastT = setTimeout(() => d.remove(), 2600 + Math.min(4000, String(t).length * 30)); }
 const badge = (c, sz) => `<img class="badge" alt="" src="img/cr/${c.i}.webp" style="${sz ? `width:${sz}px;height:${sz}px` : ''}">`;
 const kit = (c, sz) => { const z = sz || 46, mk = `-webkit-mask:url(img/ic/formano.webp) center/contain no-repeat;mask:url(img/ic/formano.webp) center/contain no-repeat`; return `<div style="width:${z}px;height:${z}px;flex:none;position:relative;filter:drop-shadow(0 0 1px rgba(255,255,255,.7))"><div style="position:absolute;inset:0;background:${c.c[0]};${mk}"></div><div style="position:absolute;inset:0;background:linear-gradient(${c.c[1]},${c.c[1]}) center 12%/46% 9% no-repeat;${mk};opacity:.95"></div></div>`; };   // formanın kulüp rengine boyanmış silüeti
@@ -316,8 +322,9 @@ const V = {
     return `<div class="scr"><div class="hero"><div class="ring"></div><div class="ln"></div>
       <img alt="" src="img/logo.webp" style="position:relative;width:132px;height:132px;filter:drop-shadow(0 10px 24px #000a)"><div class="mic" style="position:relative">Futbolcu kariyer oyunu</div><div class="word">İLK<span>ONBİR</span></div>
       <p style="position:relative;text-align:center;max-width:250px">On altı yaşında, alt ligde başla. Maçta top sende, saha dışında hayat sende.</p></div>
-      <div class="col">${S ? `<button class="btn" data-a="continue">${S.done ? 'Kariyer özeti' : 'Devam et'} · ${esc(S.p.ad)} ${esc(S.p.soyad)}</button>` : ''}
-      <button class="btn ${S ? 'ghost' : ''}" data-a="new">Yeni kariyer</button><button class="btn ghost" data-a="quick">Hızlı maç</button><button class="btn ghost sm" data-a="sestest">Ses testi</button><p id="sesr" style="font-size:12px;text-align:center;min-height:30px"></p></div>
+      <div class="col"><div class="mic">Kariyerler · ${SLOTS} kayıt yuvası</div>${Array.from({ length: SLOTS }, (_, i) => { const j = raw(i); if (!j || !j.p) return `<div class="card row" data-a="new" data-v="${i}" style="padding:12px 14px;border:1px dashed var(--line)">${icb('formano', 44)}<div style="flex:1"><b>Boş yuva ${i + 1}</b><br><small style="color:var(--dim)">Yeni kariyer başlat</small></div><b style="color:var(--acc);font-size:22px">+</b></div>`;
+        const c = CM2(j); return `<div class="card row" style="padding:12px 14px;${i === slot ? 'outline:1.5px solid var(--acc)' : ''}"><div class="row" data-a="slot" data-v="${i}" style="flex:1;min-width:0">${c ? badge(c, 44) : icb('formano', 44)}<div style="min-width:0"><b>${esc(j.p.ad)} ${esc(j.p.soyad)}</b><br><small style="color:var(--dim)">${j.done ? 'Emekli' : (c ? c.ad : '') + ' · ' + j.age + ' yaş'} · ${j.year}. sezon</small></div></div><button class="btn ghost sm" data-a="delslot" data-v="${i}" style="padding:0 12px;${delAsk === i ? 'color:#ff5a4d' : ''}">${delAsk === i ? 'Emin misin?' : 'Sil'}</button></div>`; }).join('')}
+      <button class="btn ghost" data-a="quick">Hızlı maç</button><button class="btn ghost sm" data-a="sestest">Ses testi</button><p id="sesr" style="font-size:12px;text-align:center;min-height:30px"></p></div>
       <p style="text-align:center;font-size:11px">Erken sürüm</p></div>`;
   },
   create() {
@@ -363,7 +370,7 @@ const V = {
       : S.sponsor ? `<div class="card"><div class="row">${icb('el')}<div><div class="mic">Sponsorun</div><b style="font-size:16px">${S.sponsor.ad}</b></div></div><div class="kv" style="margin-top:10px"><span>Maç başı ödeme</span><b>${TL(S.sponsor.f)}</b></div></div>`
         : `<div class="card"><div class="row" style="margin-bottom:4px">${ic('el', 34)}<b>Henüz sponsorun yok</b></div><p style="margin-top:6px">Yıldız seviyen 2'ye, yaşam puanın 10'a ulaşınca markalar kapını çalar. Şu an: yıldız ${S.star}, yaşam ${ys}.</p></div>`;
     return `<div class="scr">
-      <div class="row">${badge(c, 50)}<div><div class="mic">${c.ad} · ${S.p.mevki}</div><h1 style="font-size:24px">${esc(S.p.ad)} ${esc(S.p.soyad)} <span style="color:var(--acc);font-size:16px">#${S.p.no}</span></h1></div><div class="sp"></div><div style="text-align:right"><div class="mic">Yaş</div><b style="font-size:20px">${S.age}</b></div></div>
+      <div class="row">${badge(c, 50)}<div><div class="mic">${c.ad} · ${S.p.mevki}</div><h1 style="font-size:24px">${esc(S.p.ad)} ${esc(S.p.soyad)} <span style="color:var(--acc);font-size:16px">#${S.p.no}</span></h1></div><div class="sp"></div><div style="text-align:right"><div class="mic">Yaş</div><b style="font-size:20px">${S.age}</b></div><button class="btn ghost sm" data-a="title" style="padding:0 12px">Menü</button></div>
       <div class="row"><div class="card" style="flex:1;padding:14px"><div class="mic">Yıldız</div><div class="row" style="margin-top:6px">${ic('yildiz', 28)}<span class="big" style="font-size:26px">${S.star}</span>${bar(S.xp % 100, true)}</div></div>
         <div class="card" style="flex:1;padding:14px"><div class="mic">Para</div><div class="row" style="margin-top:6px;gap:8px">${ic('para', 30)}<div class="big" style="font-size:24px">${NUM(S.money)}</div></div></div></div>
       <div class="card" style="padding:14px"><div class="row" style="gap:6px">${ic('enerji', 22)}<span class="mic">Enerji</span><div class="sp"></div><b style="font-size:13px">%${S.energy}</b></div><div style="margin-top:8px">${bar(S.energy, true)}</div>${S.energy < 100 ? '<p style="font-size:11px;margin-top:6px">Kendiliğinden doluyor: 6 dakikada %1</p>' : ''}</div>
@@ -502,6 +509,7 @@ function watchSec() { const brands = [...new Set(WATCHES.map(w => w.b))], wimg =
     S.watches.map((o, i) => { const w = WT(o.id), v = wVal(o); return `<div class="card col" style="gap:8px"><div class="row">${wimg(o.id, 72)}<div style="flex:1"><div class="mic">${w.b}</div><b>${w.m}</b><br><small style="color:var(--dim)">Değeri ${NUM(v)} <span style="color:${v >= o.buy ? 'var(--acc)' : '#ff5a4d'}">(${v >= o.buy ? '+' : ''}${NUM(v - o.buy)})</span></small></div></div><button class="btn ghost sm" style="width:100%" data-a="sellw" data-v="${i}">Sat · ${NUM(Math.round(v * 0.9 / 100) * 100)}</button></div>`; }).join('') +
     `<div class="tabs">${brands.map(b => `<div class="${wBrand === b ? 'on' : ''}" data-a="wb" data-v="${b}" style="font-size:12px">${b}</div>`).join('')}</div>` +
     WATCHES.filter(w => w.b === wBrand && !S.watches.some(o => o.id === w.id)).map(w => `<div class="card row">${wimg(w.id, 72)}<div style="flex:1"><div class="mic">${WTIP[w.tip]}</div><b>${w.m}</b><br><small style="color:var(--dim)">Yaşam +${w.y}${w.tip === 'komp' || w.tip === 'altin' ? ' · değer kazanır' : ''}</small></div><button class="btn sm ${S.money < w.f ? 'ghost' : ''}" data-a="buyw" data-v="${w.id}">${TL(w.f)}</button></div>`).join(''); }
+const CM2 = j => (typeof j.club === 'number' && CLUBS[j.club] && j.lg) ? CLUBS[j.club] : null;   // kayıt özetindeki kulüp (eski biçim kayıtlarda yok)
 function crewCard(k) { const c = CREW[k], on = S.crew[k]; return `<div class="card col"><div class="row">${ic(k, 64)}<div><b style="font-size:16px">${c.ad}</b><br><small style="color:var(--dim)">${c.d}</small></div></div><button class="btn sm ${on ? 'ghost' : ''}" style="width:100%" data-a="crew" data-v="${k}">${on ? 'İşten çıkar' : 'İşe al'} · haftalık ${NUM(c.f)}</button></div>`; }
 function nav(cur) {
   const it = (k, n) => `<div data-a="go" data-v="${cur === k ? 'hub' : k}" style="${cur === k ? 'outline:1.5px solid var(--txt)' : ''}">${ic(NAVI[k], 26)}${cur === k ? 'Ana sayfa' : n}</div>`;
@@ -548,13 +556,13 @@ function zorluk(oppPow, ctx) {
 }
 function fixture() {
   const sp = S.sp, c = club();
-  if (sp && sp.tip === 'milli') { const my = natOf(), o = NATIONS.find(x => x.ad === sp.opp), z = zorluk(clamp(60 + S.tier * 10 + RI(0, 0), 55, 88), { ev: sp.ev, milli: true }); return { tip: 'milli', ust: 'Milli maç', meAd: my.ad, oppAd: o.ad, meK: my.k, oppK: o.k, kol: kits2(my.c, o.c), diff: z.D, z, ikon: 'milli' }; }
+  if (sp && sp.tip === 'milli') { const my = natOf(), o = NATIONS.find(x => x.ad === sp.opp), z = zorluk(clamp(60 + S.tier * 10 + RI(0, 0), 55, 88), { ev: sp.ev, milli: true }); return { tip: 'milli', ust: 'Milli maç', meAd: my.ad, oppAd: o.ad, meK: my.k.slice(0, 3), oppK: o.k.slice(0, 3), kol: kits2(my.c, o.c), diff: z.D, z, ikon: 'milli' }; }
   const o = CLUBS[sp ? sp.opp : S.next], ot = sp ? locate(o.i)[1] : S.tier;
   let ctx;
   if (sp) ctx = { ev: sp.ev, kupa: sp.tur };
   else { const r = ranked().map(x => x.i), top = i => r.indexOf(i) < 3; ctx = { ev: (S.week + S.club + (S.week > 9 ? 1 : 0)) % 2 === 0, sampiyonluk: S.week >= 15 && top(S.club) && top(o.i) }; }
   const z = zorluk(POW(o, ot), ctx);
-  return { tip: sp ? 'kupa' : 'lig', ust: sp ? `Kupa · ${CUPR[sp.tur]}` : `${lig()} · Hafta ${S.week}`, c, o, meAd: c.ad, oppAd: o.ad, meK: c.k, oppK: o.k, kol: kits2(c.c, o.c), diff: z.D, z, ikon: sp ? 'kupa' : 'takvim' };
+  return { tip: sp ? 'kupa' : 'lig', ust: sp ? `Kupa · ${CUPR[sp.tur]}` : `${lig()} · Hafta ${S.week}`, c, o, meAd: c.ad, oppAd: o.ad, meK: c.s, oppK: o.s, kol: kits2(c.c, o.c), diff: z.D, z, ikon: sp ? 'kupa' : 'takvim' };
 }
 function useBoot() { if (BOOTS[S.boots].d90 && !S.d90.inf) { S.d90.left--; if (S.d90.left <= 0) { S.d90.left = 0; S.boots = S.prev || 0; return ' · Doksan hakkın bu sezon bitti'; } } return ''; }
 function discipline(r) {
@@ -586,7 +594,7 @@ const engPerk = match => ({ after: !!BOOTS[S.boots].after, d90: !!(match && BOOT
 function kickoff() {
   if (S.inj > 0 || ((S.ban > 0 || S.kd > 0) && (!S.sp || S.sp.tip !== 'milli'))) { skipMatch(); return; }
   const f = fixture(); document.body.classList.add('match');
-  window.Match.start({ me: f.meK, opp: f.oppK, lig: f.ust.toLocaleUpperCase('tr-TR'), colMe: f.kol[0][0], colMe2: f.kol[0][1], colOpp: f.kol[1][0], colOpp2: f.kol[1][1], look: { ten: TEN[S.p.ten], sac: SAC[S.p.sac] }, diff: f.diff, energy: S.energy / 100, bench: f.tip === 'lig' && S.rel.hoca < 25, skill: engSkill(), perk: engPerk(true), onEnd: f.tip === 'lig' ? endMatch : endSpecial });
+  window.Match.start({ me: f.meK, opp: f.oppK, meAd: f.meAd, oppAd: f.oppAd, lig: f.ust.toLocaleUpperCase('tr-TR'), colMe: f.kol[0][0], colMe2: f.kol[0][1], colOpp: f.kol[1][0], colOpp2: f.kol[1][1], look: { ten: TEN[S.p.ten], sac: SAC[S.p.sac] }, diff: f.diff, energy: S.energy / 100, bench: f.tip === 'lig' && S.rel.hoca < 25, skill: engSkill(), perk: engPerk(true), onEnd: f.tip === 'lig' ? endMatch : endSpecial });
 }
 function endMatch(r) {
   const c = club(), o = CLUBS[S.next], d = Math.round((r.rating - 6) * 2.5), x = TIERX[S.tier], pay = wage() + r.stats.gol * S.gol * x + r.stats.asist * S.asist * x + (S.sponsor ? Math.round(S.sponsor.f * imajX()) : 0), star0 = S.star;
@@ -667,8 +675,11 @@ function setOffers() { const n = draft.trial.filter(Boolean).length; draft.offer
 function readForm() { if (view !== 'create' || step !== 0) return; for (const k of ['ad', 'soyad', 'uyruk', 'sehir', 'no']) { const e = document.getElementById(k); if (e) draft[k] = e.value; } }
 $.addEventListener('click', e => {
   const t = e.target.closest('[data-a]'); if (!t || t.disabled) return; const a = t.dataset.a, v = t.dataset.v;
-  if (a === 'new') { draft = { ad: '', soyad: '', uyruk: 'Türkiye', sehir: 'İstanbul', mevki: 'Forvet', ayak: 'Sağ', stil: 'bitirici', ten: 0, sac: 0, no: '9', ulke: 0, trial: [], offers: [], pick: null }; step = 0; view = 'create'; }
+  if (a !== 'delslot') delAsk = -1;
+  if (a === 'new') { const fr = v != null && v !== '' ? +v : Array.from({ length: SLOTS }, (_, i) => i).find(i => !raw(i)); if (fr == null || raw(fr)) { toast('Boş yuva yok · önce bir kariyeri sil'); return; } slot = fr; try { localStorage.setItem('onbir_slot', String(fr)); } catch (e2) { /* yok say */ } S = null; draft = { ad: '', soyad: '', uyruk: 'Türkiye', sehir: 'İstanbul', mevki: 'Forvet', ayak: 'Sağ', stil: 'bitirici', ten: 0, sac: 0, no: '9', ulke: 0, trial: [], offers: [], pick: null }; step = 0; view = 'create'; }
   else if (a === 'continue') { view = S.done ? 'emekli' : 'hub'; }
+  else if (a === 'slot') { useSlot(+v); if (!S) { toast('Bu kayıt açılamadı'); } else view = S.done ? 'emekli' : 'hub'; }
+  else if (a === 'delslot') { if (delAsk !== +v) { delAsk = +v; } else { try { localStorage.removeItem(slotKey(+v)); } catch (e2) { /* yok say */ } delAsk = -1; if (slot === +v) S = null; toast('Kariyer silindi'); } }
   else if (a === 'quick') { document.body.classList.add('match'); window.Match.start({ me: 'BOĞAZ', opp: 'KORDON', lig: 'HIZLI MAÇ', onEnd: () => { view = 'title'; render(); } }); return; }
   else if (a === 'back') { readForm(); if (step === 0) view = 'title'; else step--; }
   else if (a === 'next') { readForm(); if (step === 0 && (!draft.ad.trim() || !draft.soyad.trim())) { toast('Ad ve soyad gerekli'); return; } step++; }

@@ -227,7 +227,7 @@ function makeMoment0(ft, dr) {
     const ps = D(px + R(-3, 3), py - R(10, 12)), r1 = D(ps.x - R(9, 12), ps.y + R(9, 12)), r2 = D(ps.x + R(9, 12), ps.y + R(9, 12));
     D(GX + R(-10, 10), py - R(20, 24)); M(px + sg * R(8, 12), py + R(4, 7)); M(px - sg * R(9, 13), py + R(2, 6)); M(GX + R(-6, 6), py - R(22, 26));
     const tg = Math.random() < 0.5 ? r1 : r2; m.kap = { ps, tg, t: 2.8, hint: Math.random() < 0.75 ? tg : (tg === r1 ? r2 : r1), go: false, duel: Math.random() < 0.5, y0: py, ph: R(0, 6), sp: R(5, 5.8) }; m.ball.x = ps.x; m.ball.y = ps.y + 0.6;
-    say(m.kap.duel ? `${TEAM.opp} üstüne geliyor. Analogla önünü kes!` : `${TEAM.opp} pas arıyor. Analogla araya gir!`, 'opp');
+    say(m.kap.duel ? `${TEAM.oppL} üstüne geliyor. Analogla önünü kes!` : `${TEAM.oppL} pas arıyor. Analogla araya gir!`, 'opp');
   } else if (type === 'frikik') {
     const dx = GX - px, dy = -py, d = hyp(dx, dy), ux = dx / d, uy = dy / d, cx = px + ux * 9.15, cy = py + uy * 9.15;
     for (let i = 0; i < 4; i++) { const o = (i - 1.5) * 1.05; m.wall.push(mk(cx - uy * o, cy + ux * o, { wall: true })); }
@@ -562,8 +562,8 @@ function tickTalk(dt) {
   if (!st.off && st.min === 65 && st.moments.length && (st.rating < 5 || st.energy < 0.22)) { st.off = 'degisiklik'; st.moments = []; say(st.energy < 0.22 ? 'Yoruldun, hoca seni oyundan aldı' : 'Kötü gidiyorsun, hoca seni oyundan aldı', 'n', { head: true }); }
   if (st.moments.length && st.min >= st.moments[0]) { st.moments.shift(); makeMoment(); return; }
   const r = Math.random();
-  if (r < 0.012 * (st.diff || 1) * (st.cards.r ? 1.6 : 1)) { say(`${TEAM.opp} ${pick(FILL_ME)}`, 'opp'); st.score[1]++; say('Gol! Kaleci yetişemedi', 'opp', { goal: true, sub: true }); SFX.groan(); }
-  else if (r < 0.021) { say(`${TEAM.me} ${pick(FILL_ME)}`, 'me'); st.score[0]++; say(`Gol! ${pick(NAMES)} attı`, 'me', { goal: true, sub: true }); SFX.roar(); }
+  if (r < 0.012 * (st.diff || 1) * (st.cards.r ? 1.6 : 1)) { say(`${TEAM.oppL || TEAM.opp} ${pick(FILL_ME)}`, 'opp'); st.score[1]++; say('Gol! Kaleci yetişemedi', 'opp', { goal: true, sub: true }); SFX.groan(); }
+  else if (r < 0.021) { say(`${TEAM.meL || TEAM.me} ${pick(FILL_ME)}`, 'me'); st.score[0]++; say(`Gol! ${pick(NAMES)} attı`, 'me', { goal: true, sub: true }); SFX.roar(); }
   else if (r < 0.075) { const tm = Math.random() < 0.5 ? 'me' : 'opp'; say(`${TEAM[tm]} ${pick(FILL_ME)}`, tm); say(pick(FILL_END), tm, { sub: true }); }
 }
 
@@ -817,7 +817,8 @@ function step(dt) {
   else if (st.phase === 'result') { m.t += dt; if (m.t < 1.5) { stepBall(m, dt); if (m.res === 'gol' || m.res === 'asist') netHold(m.ball); } if (m.t > 2.6) endMoment(); }
 }
 window.Match = { drill(o) { const dc = o.col || ['#e0362b', '#f2f4f7']; applyKits(dc[0], hueFar(dc[0], '#2f5fe0') ? '#2f5fe0' : '#f5c518', dc[1], '#f2f4f7', o.look); Object.assign(skill, SKILL0, o.skill || {}); Object.assign(perk, { after: false, d90: false }, o.perk || {}); st.energy = o.energy == null ? 1 : o.energy; st.onEnd = null; st.wind = { x: 0, y: 0 }; st.log = []; st.stats = { firsat: 0, gol: 0, asist: 0, pas: 0 }; st.drill = { kind: o.kind, level: o.level || 1, balls: o.balls || 5, need: o.need || 3, hits: 0, log: [], onEnd: o.onEnd, trial: !!o.trial }; SFX.init(); SFX.swell(0.02); fit(); makeMoment(null, st.drill); },
-  start(o) { st.drill = null; TEAM.me = o.me; TEAM.opp = o.opp; TEAM.lig = o.lig || TEAM.lig; if (o.colMe) COL.me = o.colMe; if (o.colOpp) COL.opp = o.colOpp; if (!(o.colMe && o.colOpp)) { COL.me = '#e0362b'; COL.opp = '#2f5fe0'; } applyKits(COL.me, COL.opp, o.colMe2, o.colOpp2, o.look); Object.assign(skill, SKILL0, o.skill || {}); Object.assign(perk, { after: false, d90: false }, o.perk || {}); st.onEnd = o.onEnd || null; st.m = null; st.diff = o.diff || 1; SFX.init(); newMatch(o.energy); if (o.bench) { st.moments = st.moments.filter(x => x > 55); say('Yedek kulübesinde başladın', 'n', { head: true }); } SFX.swell(0.05); SFX.whistle(); fit(); } };
+  start(o) { st.drill = null; TEAM.me = o.me; TEAM.opp = o.opp; TEAM.meL = o.meAd || o.me; TEAM.oppL = o.oppAd || o.opp;   // me/opp: skor tablosundaki kısaltma, meL/oppL: anlatımdaki tam ad
+    TEAM.lig = o.lig || TEAM.lig; if (o.colMe) COL.me = o.colMe; if (o.colOpp) COL.opp = o.colOpp; if (!(o.colMe && o.colOpp)) { COL.me = '#e0362b'; COL.opp = '#2f5fe0'; } applyKits(COL.me, COL.opp, o.colMe2, o.colOpp2, o.look); Object.assign(skill, SKILL0, o.skill || {}); Object.assign(perk, { after: false, d90: false }, o.perk || {}); st.onEnd = o.onEnd || null; st.m = null; st.diff = o.diff || 1; SFX.init(); newMatch(o.energy); if (o.bench) { st.moments = st.moments.filter(x => x > 55); say('Yedek kulübesinde başladın', 'n', { head: true }); } SFX.swell(0.05); SFX.whistle(); fit(); } };
 window.__kit = KIT; window.__step = step; window.__render = render; window.__launch = launch; window.__makeMoment = makeMoment; window.__newMatch = newMatch;
 
 function fit() { const dpr = Math.min(3, window.devicePixelRatio || 1), s = Math.min(innerWidth / W, innerHeight / H); cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px'; cv.width = Math.round(W * s * dpr); cv.height = Math.round(H * s * dpr); }
