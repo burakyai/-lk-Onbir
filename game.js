@@ -355,6 +355,15 @@ function launch(u, v, miss) {
   st.phase = 'fly';
 }
 
+// Gol olan top ağın içinde kalır: yan ağlar, arka ağ (2,3 m derinlik) ve alçalan tavan topu tutar, çizgiden geri çıkamaz.
+function netHold(b) {
+  if (b.y > -0.3) { b.y = -0.3; if (b.vy > 0) b.vy = 0; }
+  if (b.y < -1.95) { b.y = -1.95; b.vy = 0; b.vx *= 0.4; b.vz *= 0.4; }
+  const k = clamp(-b.y / 2.3, 0, 1), xl = GX - GHALF + 0.3 + 0.35 * k, xr = GX + GHALF - 0.3 - 0.35 * k, top = GH * (1 - 0.5 * k) - 0.2;
+  if (b.x < xl) { b.x = xl; b.vx = 0; b.vy *= 0.5; } else if (b.x > xr) { b.x = xr; b.vx = 0; b.vy *= 0.5; }
+  if (b.z > top) { b.z = top; if (b.vz > 0) b.vz = 0; }
+  b.spin = 0;
+}
 function stepBall(m, dt) {
   const b = m.ball, vh = hyp(b.vx, b.vy);
   if (vh > 0.01) { const c = 0.45 * b.spin * vh * (b.z > 0.05 ? 1 : 0.7), ax = -b.vy / vh * c, ay = b.vx / vh * c; b.vx += ax * dt; b.vy += ay * dt; }
@@ -805,7 +814,7 @@ function step(dt) {
     updateFly(m, d2); const b = m.ball; b.trail.push({ x: b.x, y: b.y, z: b.z }); if (b.trail.length > 16) b.trail.shift();
     if (m.me.poseT > 0) { m.me.poseT -= dt; if (m.me.poseT <= 0 && (m.me.pose === 'kick' || m.me.pose === 'header')) m.me.pose = 'idle'; }
   }
-  else if (st.phase === 'result') { m.t += dt; if (m.t < 1.5) { stepBall(m, dt); if ((m.res === 'gol' || m.res === 'asist') && m.ball.y < -1.4) { m.ball.y = -1.4; m.ball.vy = 0; m.ball.vx *= 0.5; } } if (m.t > 2.6) endMoment(); }
+  else if (st.phase === 'result') { m.t += dt; if (m.t < 1.5) { stepBall(m, dt); if (m.res === 'gol' || m.res === 'asist') netHold(m.ball); } if (m.t > 2.6) endMoment(); }
 }
 window.Match = { drill(o) { const dc = o.col || ['#e0362b', '#f2f4f7']; applyKits(dc[0], hueFar(dc[0], '#2f5fe0') ? '#2f5fe0' : '#f5c518', dc[1], '#f2f4f7', o.look); Object.assign(skill, SKILL0, o.skill || {}); Object.assign(perk, { after: false, d90: false }, o.perk || {}); st.energy = o.energy == null ? 1 : o.energy; st.onEnd = null; st.wind = { x: 0, y: 0 }; st.log = []; st.stats = { firsat: 0, gol: 0, asist: 0, pas: 0 }; st.drill = { kind: o.kind, level: o.level || 1, balls: o.balls || 5, need: o.need || 3, hits: 0, log: [], onEnd: o.onEnd, trial: !!o.trial }; SFX.init(); SFX.swell(0.02); fit(); makeMoment(null, st.drill); },
   start(o) { st.drill = null; TEAM.me = o.me; TEAM.opp = o.opp; TEAM.lig = o.lig || TEAM.lig; if (o.colMe) COL.me = o.colMe; if (o.colOpp) COL.opp = o.colOpp; if (!(o.colMe && o.colOpp)) { COL.me = '#e0362b'; COL.opp = '#2f5fe0'; } applyKits(COL.me, COL.opp, o.colMe2, o.colOpp2, o.look); Object.assign(skill, SKILL0, o.skill || {}); Object.assign(perk, { after: false, d90: false }, o.perk || {}); st.onEnd = o.onEnd || null; st.m = null; st.diff = o.diff || 1; SFX.init(); newMatch(o.energy); if (o.bench) { st.moments = st.moments.filter(x => x > 55); say('Yedek kulübesinde başladın', 'n', { head: true }); } SFX.swell(0.05); SFX.whistle(); fit(); } };
