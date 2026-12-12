@@ -619,9 +619,6 @@ function drawMan(e, kind) {
   const p = POSE_IDX[e.pose], f = Array.isArray(p) ? p[Math.floor(e.anim) % 4] : (p || 0), h = a.drawH, w = h * a.cw / a.ch;
   if (dir === 'side' && dx < 0) { g.save(); g.translate(x, 0); g.scale(-1, 1); g.drawImage(sheet, f * a.cw, 0, a.cw, a.ch, -w / 2, y - h + 3, w, h); g.restore(); }
   else g.drawImage(sheet, f * a.cw, 0, a.cw, a.ch, x - w / 2, y - h + 3, w, h);
-  if (e === m.me && st.no) { const t = String(st.no), tw = t.length > 1 ? 19 : 15, ty = y - h - 9;      // senin oyuncunun üstünde forma numarası
-    g.fillStyle = 'rgba(11,12,15,.82)'; g.beginPath(); g.roundRect ? g.roundRect(x - tw / 2, ty, tw, 13, 6.5) : g.rect(x - tw / 2, ty, tw, 13); g.fill();
-    g.fillStyle = '#C6FF3D'; g.font = `800 10px ${FONT}`; g.textAlign = 'center'; g.fillText(t, x, ty + 10); }
 }
 
 function drawBall(b) {
