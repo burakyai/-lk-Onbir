@@ -7,7 +7,7 @@ const R = (a, b) => a + Math.random() * (b - a), RI = (a, b) => Math.floor(R(a, 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NUM = n => Math.round(n).toLocaleString('tr-TR');
-const TL = n => `<span style="white-space:nowrap"><img alt="" src="img/ic/para.webp" style="width:1.25em;height:1.25em;display:inline-block;vertical-align:-0.28em;margin-right:.25em">${NUM(n)}</span>`;   // oyun içi para: yeşil deste + rakam; ₺ yalnızca gerçek parayla satılanlarda
+const TL = n => `<span style="white-space:nowrap"><img alt="" src="img/ic/para.webp?v=${window.__V || 0}" style="width:1.25em;height:1.25em;display:inline-block;vertical-align:-0.28em;margin-right:.25em">${NUM(n)}</span>`;   // oyun içi para: yeşil deste + rakam; ₺ yalnızca gerçek parayla satılanlarda
 
 // Kurgusal kulüpler (gerçek kulüp adı yok). guc: 1-5
 // 4 ülke x 3 lig x 10 kulüp. u: ülke, t: başlangıç ligi (0 alt, 2 üst), guc: lig içi güç (10 en güçlü)
@@ -268,9 +268,9 @@ function fix(j) { j.lv = j.lv || { sut: 1, pas: 1, teknik: 1, duran: 1, hiz: 1 }
   if (!j.lg) { j.lg = newLg(); j.u = 0; j.tier = Math.min(2, j.tier || 0); j.club = j.lg[0][j.tier][(j.club || 0) % 10]; j.table = newTable(j.lg, 0, j.tier); const r = j.lg[0][j.tier].filter(i => i !== j.club); j.next = r[Math.floor(Math.random() * r.length)]; j.sp = null; } /* eski kayıt: Türkiye liglerine taşı */ j.cy = j.cy || 0; j.ban = j.ban || 0; j.inj = j.inj || 0; j.cup = j.cup || { alive: true, r: 0, w: 0 }; j.nat = j.nat || { in: false, caps: 0, gol: 0, w: 0 }; if (j.sp === undefined) j.sp = null; j.st = j.st || { mac: 0, gol: 0, asist: 0 }; j.kar = j.kar || { mac: j.st.mac, gol: j.st.gol, asist: j.st.asist, sezon: (j.year || 1) - 1, kupa: 0, samp: 0, kazanc: 0, tepe: j.tier || 0 }; if (j.p) { j.p.ten = j.p.ten || 0; j.p.sac = j.p.sac || 0; j.p.no = j.p.no || 9; } j.tier = j.tier || 0; j.eTs = j.eTs || Date.now(); if (j.partner === undefined) j.partner = null; if (j.sponsor === undefined) j.sponsor = null; j.rel = Object.assign({ hoca: 40, takim: 40, taraftar: 30 }, j.rel); return j; }
 function save() { try { localStorage.setItem(slotKey(slot), JSON.stringify(S)); } catch (e) { /* kayıt yoksa oyun yine çalışır */ } }
 function toast(t) { document.querySelectorAll('.toast').forEach(e => e.remove()); const d = document.createElement('div'); d.className = 'toast'; d.innerHTML = t; document.body.appendChild(d); clearTimeout(toastT); toastT = setTimeout(() => d.remove(), 2600 + Math.min(4000, String(t).length * 30)); }
-const badge = (c, sz) => `<img class="badge" alt="" src="img/cr/${c.i}.webp" style="${sz ? `width:${sz}px;height:${sz}px` : ''}">`;
+const badge = (c, sz) => `<img class="badge" alt="" src="img/cr/${c.i}.webp?v=${window.__V || 0}" style="${sz ? `width:${sz}px;height:${sz}px` : ''}">`;
 const kit = (c, sz) => { const z = sz || 46, mk = `-webkit-mask:url(img/ic/formano.webp) center/contain no-repeat;mask:url(img/ic/formano.webp) center/contain no-repeat`; return `<div style="width:${z}px;height:${z}px;flex:none;position:relative;filter:drop-shadow(0 0 1px rgba(255,255,255,.7))"><div style="position:absolute;inset:0;background:${c.c[0]};${mk}"></div><div style="position:absolute;inset:0;background:linear-gradient(${c.c[1]},${c.c[1]}) center 12%/46% 9% no-repeat;${mk};opacity:.95"></div></div>`; };   // formanın kulüp rengine boyanmış silüeti
-const ic = (n, sz) => `<img class="ic" alt="" src="img/ic/${n}.webp" style="width:${sz || 40}px;height:${sz || 40}px">`;
+const ic = (n, sz) => `<img class="ic" alt="" src="img/ic/${n}.webp?v=${window.__V || 0}" style="width:${sz || 40}px;height:${sz || 40}px">`;
 const icb = (n, sz) => `<div class="icb" style="width:${sz || 56}px;height:${sz || 56}px">${ic(n, (sz || 56) - 14)}</div>`;
 const SKI = { hiz: 'hiz', guc: 'guc', teknik: 'teknik', gorus: 'gorus', duran: 'duran' }, DRI = { sut: 'sut', pas: 'pas', teknik: 'falso', duran: 'duran', hiz: 'surme' }, STI = { bitirici: 'bitirici', kurucu: 'kurucu', surat: 'surat', duran: 'korner' }, RLI = { hoca: 'duduk', takim: 'formalar', taraftar: 'megafon' };
 const EVI = ['mikrofon', 'formalar', 'megafon', 'para', 'duduk', 'dukkan', 'tel', 'pas'];
@@ -323,12 +323,12 @@ const wallet = () => `<div class="row"><div class="card row" style="flex:1;paddi
 const V = {
   title() {
     return `<div class="scr"><div class="hero"><div class="ring"></div><div class="ln"></div>
-      <img alt="" src="img/logo.webp" style="position:relative;width:132px;height:132px;filter:drop-shadow(0 10px 24px #000a)"><div class="mic" style="position:relative">Futbolcu kariyer oyunu</div><img alt="İlk Onbir" src="img/word.webp" style="position:relative;width:250px;height:61px;mix-blend-mode:screen">
+      <img alt="" src="img/logo.webp?v=${window.__V || 0}" style="position:relative;width:132px;height:132px;filter:drop-shadow(0 10px 24px #000a)"><div class="mic" style="position:relative">Futbolcu kariyer oyunu</div><img alt="İlk Onbir" src="img/word.webp?v=${window.__V || 0}" style="position:relative;width:250px;height:61px;mix-blend-mode:screen">
       <p style="position:relative;text-align:center;max-width:250px">On altı yaşında, alt ligde başla. Maçta top sende, saha dışında hayat sende.</p></div>
       <div class="col"><div class="mic">Kariyerler · ${SLOTS} kayıt yuvası</div>${Array.from({ length: SLOTS }, (_, i) => { const j = raw(i); if (!j || !j.p) return `<div class="card row" data-a="new" data-v="${i}" style="padding:12px 14px;border:1px dashed var(--line)">${icb('formano', 44)}<div style="flex:1"><b>Boş yuva ${i + 1}</b><br><small style="color:var(--dim)">Yeni kariyer başlat</small></div><b style="color:var(--acc);font-size:22px">+</b></div>`;
         const c = CM2(j); return `<div class="card row" style="padding:12px 14px;${i === slot ? 'outline:1.5px solid var(--acc)' : ''}"><div class="row" data-a="slot" data-v="${i}" style="flex:1;min-width:0">${c ? badge(c, 44) : icb('formano', 44)}<div style="min-width:0"><b>${esc(j.p.ad)} ${esc(j.p.soyad)}</b><br><small style="color:var(--dim)">${j.done ? 'Emekli' : (c ? c.ad : '') + ' · ' + j.age + ' yaş'} · ${j.year}. sezon</small></div></div><button class="btn ghost sm" data-a="delslot" data-v="${i}" style="padding:0 12px;${delAsk === i ? 'color:#ff5a4d' : ''}">${delAsk === i ? 'Emin misin?' : 'Sil'}</button></div>`; }).join('')}
       <button class="btn ghost" data-a="quick">Hızlı maç</button><button class="btn ghost sm" data-a="sestest">Ses testi</button><p id="sesr" style="font-size:12px;text-align:center;min-height:30px"></p></div>
-      <p style="text-align:center;font-size:11px">Erken sürüm</p></div>`;
+      <p style="text-align:center;font-size:11px">Erken sürüm · ${window.__V || ""}</p></div>`;
   },
   create() {
     const d = draft, st = STIL.find(x => x.id === d.stil);
@@ -508,7 +508,7 @@ const V = {
 };
 const ICON = { lig: '<path d="M7 4h10v5a5 5 0 0 1-10 0V4zM9 20h6M12 14v6M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/>', yetenek: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.3 6-5.4-3.1-5.4 3.1 1.3-6L3.4 9.3l6-.7z"/>', hayat: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.500-7 10-7 10z"/>', go: '<path d="M5 12h13M13 6l6 6-6 6"/>' };
 const NAVI = { lig: 'kupa', yetenek: 'surme', hayat: 'kalp' };
-function watchSec() { const brands = [...new Set(WATCHES.map(w => w.b))], wimg = (id, z) => `<img alt="" src="img/w/${id}.webp" style="width:${z}px;height:${z}px;object-fit:contain;flex:none">`;
+function watchSec() { const brands = [...new Set(WATCHES.map(w => w.b))], wimg = (id, z) => `<img alt="" src="img/w/${id}.webp?v=${window.__V || 0}" style="width:${z}px;height:${z}px;object-fit:contain;flex:none">`;
   return `<div class="row"><h2>Saat koleksiyonu</h2><div class="sp"></div><span class="mic">${S.watches.length} saat · yaşam +${watchY()}</span></div>` +
     S.watches.map((o, i) => { const w = WT(o.id), v = wVal(o); return `<div class="card col" style="gap:8px"><div class="row">${wimg(o.id, 72)}<div style="flex:1"><div class="mic">${w.b}</div><b>${w.m}</b><br><small style="color:var(--dim)">Değeri ${NUM(v)} <span style="color:${v >= o.buy ? 'var(--acc)' : '#ff5a4d'}">(${v >= o.buy ? '+' : ''}${NUM(v - o.buy)})</span></small></div></div><button class="btn ghost sm" style="width:100%" data-a="sellw" data-v="${i}">Sat · ${NUM(Math.round(v * 0.9 / 100) * 100)}</button></div>`; }).join('') +
     `<div class="tabs">${brands.map(b => `<div class="${wBrand === b ? 'on' : ''}" data-a="wb" data-v="${b}" style="font-size:12px">${b}</div>`).join('')}</div>` +

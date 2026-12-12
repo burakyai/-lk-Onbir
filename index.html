@@ -58,4 +58,12 @@ table{width:100%;border-collapse:collapse;font-size:13px} td,th{padding:9px 4px;
 </head><body>
 <div id="app"></div><canvas id="c"></canvas>
 <script>window.SOUNDS={amb:'snd/amb.mp3',tez:'snd/tez.mp3',gol:'snd/gol.mp3'};/* GEÇİCİ demo sesleri: yayından önce lisanslı kayıtlarla değiştirilecek */window.SHELL=true;window.ASSETS={"pitch": {"src": "img/pitch.jpg", "x0": 42.5, "x1": 981.0, "y0": 66.5, "y1": 1443.5}, "gk": {"src": "img/opp.webp", "cw": 181, "ch": 184, "drawH": 34, "foot": 4, "idle": 4, "diveL": 5, "diveR": 6, "jump": 7}, "ball": {"src": "img/ball.webp"}, "bigball": {"src": "img/bigball.webp"}, "stadium": {"src": "img/stadium.jpg"}, "band": {"src": "img/band.jpg"}, "pf": {"src": "img/pf.webp", "cw": 126, "ch": 185, "drawH": 35, "foot": 4}, "ps": {"src": "img/ps.webp", "cw": 172, "ch": 239, "drawH": 35, "foot": 4}, "pb": {"src": "img/pb.webp", "cw": 164, "ch": 236, "drawH": 34, "foot": 4}};</script>
-<script src="game.js"></script><script src="app.js"></script></body></html>
+<script>
+/* Sürüm yükleyici: telefon eski dosyaları önbellekten göstermesin diye her açılışta version.txt taze okunur,
+   oyun dosyaları o sürüm numarasıyla istenir. Yeni sürüm yayınlanınca numara değişir, eski önbellek kullanılmaz. */
+(function () {
+  var V = '12.12-0635';
+  function load(v) { window.__V = v; var fs = ['game.js', 'app.js'], i = 0; (function next() { if (i >= fs.length) return; var e = document.createElement('script'); e.src = fs[i++] + '?v=' + encodeURIComponent(v); e.onload = next; document.body.appendChild(e); })(); }
+  try { fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : V; }).then(function (t) { t = String(t).trim(); load(/^[\w.\-]{1,24}$/.test(t) ? t : V); }).catch(function () { load(V); }); } catch (e) { load(V); }
+})();
+</script></body></html>
