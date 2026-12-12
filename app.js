@@ -148,7 +148,8 @@ const STIL = [
   { id: 'duran', ad: 'Duran top ustası', acik: 'Serbest vuruş ve falsoda özel yeteneklisin.', s: { hiz: 24, guc: 34, teknik: 36, gorus: 28, duran: 48 } }
 ];
 // antrenman: hangi mini oyun hangi yeteneği geliştirir
-const DRILL = [{ k: 'sut', ad: 'Şut', sk: 'guc', acik: 'Kaleciyi geç' }, { k: 'pas', ad: 'Pas', sk: 'gorus', acik: 'Koşan arkadaşına at' }, { k: 'teknik', ad: 'Falso', sk: 'teknik', acik: 'Mankenlerin etrafından dolaştır' }, { k: 'duran', ad: 'Duran top', sk: 'duran', acik: 'Barajı aşır' }, { k: 'hiz', ad: 'Top sürme', sk: 'hiz', acik: 'Topla koş, halkalardan süre dolmadan geç' }];
+const DRILL = [{ k: 'sut', ad: 'Şut', sk: 'guc', acik: 'Kaleciyi geç' }, { k: 'pas', ad: 'Pas', sk: 'gorus', acik: 'Koşan arkadaşına at' }, { k: 'teknik', ad: 'Falso', sk: 'teknik', acik: 'Mankenlerin etrafından dolaştır' }, { k: 'duran', ad: 'Duran top', sk: 'duran', acik: 'Barajı aşır' }, { k: 'hiz', ad: 'Top sürme', sk: 'hiz', acik: 'Topla koş, halkalardan süre dolmadan geç' },
+  { k: 'penalti', ad: 'Penaltı', sk: 'duran', acik: 'On bir metreden kaleciyi avla' }, { k: 'kafa', ad: 'Kafa topu', sk: 'guc', acik: 'Ortaya yüksel, köşeye gönder' }, { k: 'birebir', ad: 'Bire bir savunma', sk: 'hiz', acik: 'Analogla rakibin önünü kes, topu kap' }];
 const ALLS = n => ({ hiz: n, guc: n, teknik: n, gorus: n, duran: n });
 const BOOTS = [{ ad: 'Standart', f: 0, b: {} }, { ad: 'Derbi', f: 4000, b: { guc: 3 } }, { ad: 'Kadife', f: 9000, b: { teknik: 4 } }, { ad: 'Rüzgâr', f: 16000, b: { hiz: 5, teknik: 2 } },
   { ad: 'Kavis', prm: true, fp: '₺149,99', b: Object.assign(ALLS(6), { teknik: 12 }), after: true }, { ad: 'Doksan', prm: true, d90: true, after: true, b: ALLS(12) },
@@ -226,6 +227,10 @@ const WATCHES = [
   ["l_ae", "Lavalle & Fils", "Altın Elips", 35000, 4, "klasik"],
   ["l_gon", "Lavalle & Fils", "Gondola", 30000, 4, "klasik"]].map(([id, b, m, usd, k, tip]) => ({ id, b, m, f: usd * 10, y: k * 3, tip }));
 const WTIP = { spor: 'Spor', klasik: 'Klasik', altin: 'Altın', komp: 'Komplikasyon' };
+// İşletmeler: bir kez alınır, her hafta gelir getirir. Fiyat ve gelir ülke çarpanıyla ölçeklenir.
+const BIZ = [{ id: 'kafe', ad: 'Kafe', f: 150000, g: 1500, d: 'Köşe başında küçük bir kafe.' }, { id: 'lokanta', ad: 'Restoran', f: 500000, g: 5500, d: 'Adını taşıyan şık bir restoran.' }, { id: 'salon', ad: 'Spor salonu', f: 1200000, g: 14000, d: 'Üyelikle çalışan modern salon.' }, { id: 'okul', ad: 'Futbol okulu', f: 3000000, g: 38000, d: 'Çocuklara futbol öğreten akademi. Taraftar seni sever.' }];
+const bf = b => Math.round(b.f * COST[S.u] / 1000) * 1000, bg = b => Math.round(b.g * COST[S.u] / 100) * 100, bizInc = () => S.biz.reduce((a, id) => a + bg(BIZ.find(b => b.id === id)), 0);
+const SMF = n => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace('.', ',') + ' Mn' : n >= 1000 ? Math.round(n / 1000) + ' B' : String(n);
 const CREW = { sofor: { ad: 'Özel şoför', f: 1500, d: 'Gece çıkışlarında direksiyona o geçer, arabalarının bakımını yaptırır, arabalar daha yavaş değer kaybeder, dinlenme +%3.' }, asistan: { ad: 'Kişisel asistan', f: 2000, d: 'Magazin krizlerinde imaj kaybın yarıya iner, haftada bir gezme hakkı daha, her hafta taraftar +1, ilişkin daha az yıpranır.' } };
 const GEZ = { sahil: ['Sahil turu', 200, 'sahil', 'Arabanla sahil yolunda bir tur.'], avm: ['Alışveriş turu', 500, 'avm', 'Mağazaları gez, hayranlarla fotoğraf çekil.'], restoran: ['Şık restoran', 2500, 'restoran', 'Şehrin en iyi masasında akşam yemeği.'], kacamak: ['Hafta sonu kaçamağı', 12000, 'tatil', 'İki günlük sahil kasabası.'] };
 const GECE = { sakin: ['Alkolsüz takıl', 1500, 12, 5, 0, 0.08], icki: ['Birkaç kadeh', 3000, 22, 8, 35, 0.22], sabah: ['Sabaha kadar', 6000, 40, 12, 70, 0.45] };   // [ad, para, enerji, takım, içki, yakalanma]
@@ -261,7 +266,7 @@ function raw(i) { try { const j = JSON.parse(localStorage.getItem(slotKey(i))); 
 function load(i) { const j = raw(i == null ? slot : i); try { return j ? fix(j) : null; } catch (e) { return null; } }
 function useSlot(i) { slot = i; try { localStorage.setItem('onbir_slot', String(i)); } catch (e) { /* yok say */ } S = load(i); }
 S = load();
-function fix(j) { j.lv = j.lv || { sut: 1, pas: 1, teknik: 1, duran: 1, hiz: 1 }; j.items = j.items || []; j.staff = j.staff || { menajer: 0, antrenor: 0 }; j.boots = j.boots || 0; j.own = j.own || [...new Set([0, j.boots])]; j.d90 = j.d90 || { own: false, inf: false, left: 0 }; j.tcans = j.tcans || 0;
+function fix(j) { j.lv = Object.assign({ sut: 1, pas: 1, teknik: 1, duran: 1, hiz: 1, penalti: 1, kafa: 1, birebir: 1 }, j.lv || {}); j.sm = j.sm || { t: 500, k: 0, sk: 0 }; j.biz = j.biz || []; j.items = j.items || []; j.staff = j.staff || { menajer: 0, antrenor: 0 }; j.boots = j.boots || 0; j.own = j.own || [...new Set([0, j.boots])]; j.d90 = j.d90 || { own: false, inf: false, left: 0 }; j.tcans = j.tcans || 0;
   if (j.home == null) { j.home = j.items.includes('ev1') ? 1 : 0; j.cars = [j.items.includes('sct') && 'sct', j.items.includes('oto') && 'hb'].filter(Boolean); j.items = j.items.filter(x => !['ev1', 'sct', 'oto'].includes(x)); j.car = j.cars[j.cars.length - 1] || null; j.fam = { ev: false }; j.kids = 0; } if (j.partner && j.partner.st == null) j.partner.st = 0;
   if (j.cars.some(c => typeof c === 'string')) { const cur = j.car; j.cars = j.cars.map((c, i) => { const m = CM(c); return { uid: 'c' + i + Math.floor(Math.random() * 99999), mid: m.id, y: 2024 + (j.year || 1), km: 20000, col: 'siyah', val: Math.round(m.p * 0.85), cond: 90 }; }); j.car = (j.cars.find(o => o.mid === CM(cur).id) || j.cars[0] || {}).uid || null; }
   j.crew = j.crew || { sofor: false, asistan: false }; j.kd = j.kd || 0; j.alk = j.alk || 0; if (j.imaj == null) j.imaj = 50; j.mag = j.mag || []; j.watches = j.watches || []; j.wm = j.wm || {}; j.out = j.out || { k: 0, n: 0 }; j.eu = j.eu || { in: false }; if (j.tur === undefined) j.tur = null;
@@ -272,7 +277,7 @@ const badge = (c, sz) => `<img class="badge" alt="" src="img/cr/${c.i}.webp?v=${
 const kit = (c, sz) => { const z = sz || 46, mk = `-webkit-mask:url(img/ic/formano.webp) center/contain no-repeat;mask:url(img/ic/formano.webp) center/contain no-repeat`; return `<div style="width:${z}px;height:${z}px;flex:none;position:relative;filter:drop-shadow(0 0 1px rgba(255,255,255,.7))"><div style="position:absolute;inset:0;background:${c.c[0]};${mk}"></div><div style="position:absolute;inset:0;background:linear-gradient(${c.c[1]},${c.c[1]}) center 12%/46% 9% no-repeat;${mk};opacity:.95"></div></div>`; };   // formanın kulüp rengine boyanmış silüeti
 const ic = (n, sz) => `<img class="ic" alt="" src="img/ic/${n}.webp?v=${window.__V || 0}" style="width:${sz || 40}px;height:${sz || 40}px">`;
 const icb = (n, sz) => `<div class="icb" style="width:${sz || 56}px;height:${sz || 56}px">${ic(n, (sz || 56) - 14)}</div>`;
-const SKI = { hiz: 'hiz', guc: 'guc', teknik: 'teknik', gorus: 'gorus', duran: 'duran' }, DRI = { sut: 'sut', pas: 'pas', teknik: 'falso', duran: 'duran', hiz: 'surme' }, STI = { bitirici: 'bitirici', kurucu: 'kurucu', surat: 'surat', duran: 'korner' }, RLI = { hoca: 'duduk', takim: 'formalar', taraftar: 'megafon' };
+const SKI = { hiz: 'hiz', guc: 'guc', teknik: 'teknik', gorus: 'gorus', duran: 'duran' }, DRI = { sut: 'sut', pas: 'pas', teknik: 'falso', duran: 'duran', hiz: 'surme', penalti: 'penalti', kafa: 'kafatop', birebir: 'ikili' }, STI = { bitirici: 'bitirici', kurucu: 'kurucu', surat: 'surat', duran: 'korner' }, RLI = { hoca: 'duduk', takim: 'formalar', taraftar: 'megafon' };
 const EVI = ['mikrofon', 'formalar', 'megafon', 'para', 'duduk', 'dukkan', 'tel', 'pas'];
 const lbl = (i, n) => `<span class="row" style="gap:6px">${ic(i, 18)}${n}</span>`;
 const bar = (v, acc) => `<div class="bar${acc ? ' acc' : ''}"><i style="width:${clamp(v, 0, 100)}%"></i></div>`;
@@ -410,6 +415,8 @@ const V = {
     if (lifeTab === 'ben') body = `<div class="card col"><div class="row">${icb('berber', 48)}<div><b>Görünüm</b><br><small style="color:var(--dim)">Maçta ve antrenmanda oyuncun böyle görünür</small></div><div class="sp"></div><button class="btn ghost sm" data-a="no" data-v="-1">−</button><b style="min-width:38px;text-align:center;color:var(--acc)">#${S.p.no}</b><button class="btn ghost sm" data-a="no" data-v="1">+</button></div>
         <div class="mic">Saç</div><div class="chips">${sw('sac', SAC)}</div></div>
       ${act('hoca', 'Hoca', 'Ekstra idmana kal · enerji −10')}${act('takim', 'Takım', `Takım yemeği · enerji −10, ${TL(200)}`)}${act('taraftar', 'Taraftar', 'İmza günü · enerji −10')}
+      <div class="row"><h2>Yatırımlar</h2><div class="sp"></div><span class="mic">Haftalık gelir ${NUM(bizInc())}</span></div>
+      ${BIZ.map(b => { const own = S.biz.includes(b.id); return `<div class="card row">${ic(b.id, 72)}<div style="flex:1"><b>${b.ad}</b><br><small style="color:var(--dim)">${b.d}<br>Haftada ${NUM(bg(b))}</small></div>${own ? '<span class="mic" style="color:var(--acc)">Senin</span>' : buy('buybiz', b.id, bf(b))}</div>`; }).join('')}
       <div class="card col"><div class="row">${icb('bagis', 48)}<div><b>Hayır işleri</b><br><small style="color:var(--dim)">Haftada bir bağış · taraftar +6</small></div></div><button class="btn ghost sm" style="width:100%" data-a="bagis">Bağış yap · ${TL(5000)}</button></div>`;
     else if (lifeTab === 'ev') { const h = HOMES[S.home];
       body = hero('home' + S.home, 'Oturduğun ev', h.ad, `${h.d}<br>Yaşam +${h.y} · maç sonrası dinlenme +%${h.rest}${h.f ? ' · haftalık gider ' + NUM(Math.round(hf(S.home) * 0.0008)) : ''}`) +
@@ -446,6 +453,9 @@ const V = {
         <div class="card row">${ic('kopek', 76)}<div><b>${hasDog ? 'Köpeğin' : dog.ad}</b><br><small style="color:var(--dim)">Yaşam +${dog.y} · dinlenme +%${dog.rest}</small></div><div class="sp"></div>${hasDog ? '<span class="mic" style="color:var(--acc)">Senin</span>' : buy('buyitem', 'kopek', dog.f)}</div>`; }
     if (lifeTab === 'sosyal') { const left = outLeft(), f = Math.min(1.6, 0.6 + 0.15 * S.star);
       body = `<div class="card col"><div class="row">${ic('gazete', 64)}<div style="flex:1"><div class="mic">Kamuoyu imajın</div><b style="font-size:20px;color:${S.imaj >= 60 ? 'var(--acc)' : S.imaj < 35 ? '#ff5a4d' : 'var(--txt)'}">${S.imaj}</b></div><small style="color:var(--dim);text-align:right">Sponsor geliri<br>x${imajX().toFixed(2)}</small></div>${bar(S.imaj, S.imaj >= 60)}${S.kd > 0 ? `<div class="row">${icb('kadro', 44)}<b style="color:#ff5a4d">Kadro dışısın · ${S.kd} maç</b></div>` : ''}${S.alk > 0 ? `<div class="stat" style="grid-template-columns:64px 1fr 34px"><span>İçki</span>${bar(S.alk)}<b>${S.alk}</b></div><small style="color:var(--dim)">100'e ulaşırsa idmanda fark edilir, kadro dışı kalırsın. Haftada 25 düşer.</small>` : ''}</div>
+        <div class="card col"><div class="row">${ic('sosyal', 64)}<div style="flex:1"><div class="mic">Sosyal medya</div><b style="font-size:20px">${SMF(S.sm.t)} takipçi</b></div><small style="color:var(--dim);text-align:right">Reklam paylaşımı<br>${NUM(Math.round(S.sm.t * 0.05 / 100) * 100)}</small></div>
+          <small style="color:var(--dim)">Gol attıkça, yıldızın ve imajın yükseldikçe büyür. Haftada bir paylaşım yapabilirsin; reklam paylaşımı üç haftada bir.</small>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn ghost sm" data-a="post" data-v="mac">Maç karesi</button><button class="btn ghost sm" data-a="post" data-v="luks">Araba ve ev</button><button class="btn ghost sm" data-a="post" data-v="aile">Aile ve sevgili</button><button class="btn sm ${S.sm.t < 20000 ? 'ghost' : ''}" data-a="post" data-v="reklam">Reklam paylaş</button></div></div>
         <div class="row"><h2>Gezmeye çık</h2><div class="sp"></div><span class="mic">Bu hafta ${Math.max(0, left)} hak</span></div>
         ${Object.entries(GEZ).map(([k, g]) => `<div class="card row">${ic(g[2], 64)}<div style="flex:1"><b>${g[0]}</b><br><small style="color:var(--dim)">${g[3]}${k === 'sahil' && !S.car ? ' Araban yok.' : ''}</small></div><button class="btn sm ${S.money < g[1] || left <= 0 || (k === 'sahil' && !S.car) ? 'ghost' : ''}" data-a="gez" data-v="${k}">${TL(g[1])}</button></div>`).join('')}
         <div class="row"><h2>Gece kulübü</h2></div>
@@ -480,13 +490,16 @@ const V = {
   },
   olay() {
     return `<div class="scr"><div class="mic">Hafta ${S.week} · olay</div><div class="hero" style="min-height:200px"><div class="ring"></div><div class="ln"></div><div style="position:relative;margin-bottom:10px">${ic(ev.sp ? 'el' : ev.pt ? 'kalp' : ev.tr != null ? 'transfer' : EVI[EVENTS.indexOf(ev)] || 'mikrofon', 84)}</div><h2 style="position:relative;text-align:center;line-height:1.35;max-width:310px">${ev.t}</h2></div>
-      ${ev.o.map((o, i) => `<button class="btn ${i ? 'ghost' : ''}" style="height:auto;padding:13px 18px;line-height:1.3" data-a="choose" data-v="${i}">${o[0]}<br><span style="font-weight:600;font-size:12px;opacity:.7">${effTxt(o[1]) || 'Bir şey değişmez'}</span></button>`).join('')}</div>`;
+      ${ev.o.map((o, i) => `<button class="btn ${i ? 'ghost' : ''}" style="height:auto;padding:13px 18px;line-height:1.3" data-a="choose" data-v="${i}">${o[0]}<br><span style="font-weight:600;font-size:12px;opacity:.7">${ev.neg ? '' : effTxt(o[1]) || 'Bir şey değişmez'}</span></button>`).join('')}</div>`;
   },
   emekli() {
     const k = S.kar, c = club(), row = (i, n, v) => `<div class="card row" style="padding:12px 14px">${ic(i, 30)}<span>${n}</span><div class="sp"></div><b style="font-size:18px">${v}</b></div>`;
     return `<div class="scr"><div class="hero" style="min-height:230px"><div class="ring"></div><div class="ln"></div><div style="position:relative">${ic('emekli', 96)}</div>
       <div class="mic" style="position:relative">Kariyer sona erdi · ${S.age} yaş</div><h1 style="position:relative;text-align:center">${esc(S.p.ad)} ${esc(S.p.soyad)}</h1><p style="position:relative;text-align:center">Son kulübü ${c.ad} · ${k.sezon} sezon · en yüksek ${COUNTRY[S.u].ligs[k.tepe]}</p></div>
       ${row('stat', 'Maç', k.mac)}${row('sut', 'Gol', k.gol)}${row('pas', 'Asist', k.asist)}${row('kupa2', 'Kupa', k.kupa)}${row('kupa', 'Lig şampiyonluğu', k.samp)}${row('milli', 'Milli maç / gol', S.nat.caps + ' / ' + S.nat.gol)}${row('yildiz', 'Yıldız', S.star)}${row('para', 'Toplam kazanç', NUM(k.kazanc))}
+      <div class="row"><h2>Futboldan sonra</h2></div>
+      ${S.sonra ? `<div class="card row">${ic(S.sonra === 'antrenor' ? 'hoca' : 'yorumcu', 72)}<div><b>${S.sonra === 'antrenor' ? (S.biz.includes('okul') ? 'Kendi futbol okulunun başına geçtin' : c.ad + ' altyapısında antrenörlüğe başladın') : (S.imaj >= 60 || S.sm.t >= 500000 ? 'Ulusal kanalda maç yorumcusu oldun' : 'Yerel bir kanalda yorumculuğa başladın')}</b><br><small style="color:var(--dim)">${S.sonra === 'antrenor' ? 'Yeni nesle bildiklerini aktarıyorsun.' : 'Ekranlarda artık maçları sen anlatıyorsun.'}${bizInc() ? ' İşletmelerin haftada ' + NUM(bizInc()) + ' getirmeye devam ediyor.' : ''}</small></div></div>`
+        : `<div class="card row" data-a="sonra" data-v="antrenor">${ic('hoca', 64)}<div><b>Antrenör ol</b><br><small style="color:var(--dim)">Sahada kal, gençleri yetiştir</small></div></div><div class="card row" data-a="sonra" data-v="yorumcu">${ic('yorumcu', 64)}<div><b>Yorumcu ol</b><br><small style="color:var(--dim)">Mikrofonun başına geç</small></div></div>`}
       <button class="btn" data-a="new">Yeni kariyer</button><button class="btn ghost" data-a="title">Ana menü</button></div>`;
   },
   vs() {
@@ -584,17 +597,17 @@ function euResult(win, f) { const x = TIERX[S.tier]; S.eu.w = S.week; if (!win) 
   if (S.eu.r >= CUPR.length) { S.eu.alive = false; S.eu.won = true; S.kar.avrupa = (S.kar.avrupa || 0) + 1; S.money += 50000 * x; S.xp += 100; S.star = 1 + Math.floor(S.xp / 100); S.rel.taraftar = clamp(S.rel.taraftar + 15, 0, 100); haber(`${club().ad} Avrupa şampiyonu! ${S.p.ad} ${S.p.soyad} kupayı kaldırdı`, 8); return `Avrupa Kupası sizin! Prim ${TL(50000 * x)}`; } return `Avrupa Kupası: turu geçtiniz, sırada ${CUPR[S.eu.r]}`; }
 const spResult = (win, f) => f.tip === 'avrupa' ? euResult(win, f) : cupResult(win, f);
 // Milletler Kupası: 3 grup maçı (en az 4 puanla çıkılır), sonra çeyrek final, yarı final, final.
-function turResult(a, b, rating) { const T = S.tur, x = TIERX[S.tier], my = natOf().ad; let msg;
+function turResult(a, b, rating, pens) { const T = S.tur, x = TIERX[S.tier], my = natOf().ad; let msg;
   if (T.r < 3) { T.pts += a > b ? 3 : a === b ? 1 : 0; T.r++; msg = `Grup: ${T.pts} puan`; if (T.r === 3) { if (T.pts < 4) { T.alive = false; msg = `${my} gruptan çıkamadı (${T.pts} puan)`; haber(`${my} Milletler Kupası'na gruplarda veda etti`, -3); } else msg = `${my} gruptan çıktı! Sırada çeyrek final`; } }
-  else { let win = a > b, pen = ''; if (a === b) { win = Math.random() < clamp(0.5 + ((rating || 6) - 6) * 0.08, 0.2, 0.8); pen = ' (penaltılarla)'; }
+  else { let win = a > b, pen = ''; if (a === b) { win = pens ? pens[0] > pens[1] : Math.random() < clamp(0.5 + ((rating || 6) - 6) * 0.08, 0.2, 0.8); pen = pens ? ` (penaltılar ${pens[0]}–${pens[1]})` : ' (penaltılarla)'; }
     if (!win) { T.alive = false; msg = `Milletler Kupası: ${TURR[T.r]} turunda elendiniz` + pen; } else { T.r++; if (T.r >= TURR.length) { T.alive = false; S.nat.kupa = (S.nat.kupa || 0) + 1; S.money += 40000 * x; S.xp += 120; S.star = 1 + Math.floor(S.xp / 100); S.rel.taraftar = clamp(S.rel.taraftar + 20, 0, 100); haber(`${my} Milletler Kupası şampiyonu! ${S.p.ad} ${S.p.soyad} tarihe geçti`, 10); msg = `${my} şampiyon! Prim ${TL(40000 * x)}`; } else msg = `Tur atladınız${pen}, sırada ${TURR[T.r]}`; } }
   return msg; }
 function endSpecial(r) {
   const f = fixture(), x = TIERX[S.tier]; let msg, pay = 0;
   S.kar.mac++; S.kar.gol += r.stats.gol; S.kar.asist += r.stats.asist;
-  if (f.tip === 'kupa' || f.tip === 'avrupa') { pay = wage() + r.stats.gol * S.gol * x + r.stats.asist * S.asist * x; let win = r.score[0] > r.score[1], pen = ''; if (r.score[0] === r.score[1]) { win = Math.random() < clamp(0.5 + (r.rating - 6) * 0.08, 0.2, 0.8); pen = ' (penaltılarla)'; } msg = spResult(win, f) + pen; }
-  else { pay = 1000 * x; S.nat.caps++; S.nat.gol += r.stats.gol; S.nat.w = S.week; S.rel.taraftar = clamp(S.rel.taraftar + 3 + r.stats.gol * 2, 0, 100); S.xp += Math.max(0, Math.round((r.rating - 5) * 8)); S.star = 1 + Math.floor(S.xp / 100); msg = `${f.meAd} ${r.score[0]} – ${r.score[1]} ${f.oppAd} · ${S.nat.caps}. milli maçın`; if (S.sp && S.sp.turnuva) msg = `${f.meAd} ${r.score[0]} – ${r.score[1]} ${f.oppAd} · ` + turResult(r.score[0], r.score[1], r.rating); }
-  S.money += pay; S.kar.kazanc += pay; msg += ` · ${TL(pay)}` + useBoot() + discipline(r); restAfter(r.energy);
+  if (f.tip === 'kupa' || f.tip === 'avrupa') { pay = wage() + r.stats.gol * S.gol * x + r.stats.asist * S.asist * x; let win = r.score[0] > r.score[1], pen = ''; if (r.score[0] === r.score[1]) { win = r.pens ? r.pens[0] > r.pens[1] : Math.random() < clamp(0.5 + (r.rating - 6) * 0.08, 0.2, 0.8); pen = r.pens ? ` (penaltılar ${r.pens[0]}–${r.pens[1]})` : ' (penaltılarla)'; } msg = spResult(win, f) + pen; }
+  else { pay = 1000 * x; S.nat.caps++; S.nat.gol += r.stats.gol; S.nat.w = S.week; S.rel.taraftar = clamp(S.rel.taraftar + 3 + r.stats.gol * 2, 0, 100); S.xp += Math.max(0, Math.round((r.rating - 5) * 8)); S.star = 1 + Math.floor(S.xp / 100); msg = `${f.meAd} ${r.score[0]} – ${r.score[1]} ${f.oppAd} · ${S.nat.caps}. milli maçın`; if (S.sp && S.sp.turnuva) msg = `${f.meAd} ${r.score[0]} – ${r.score[1]} ${f.oppAd} · ` + turResult(r.score[0], r.score[1], r.rating, r.pens); }
+  S.money += pay; S.kar.kazanc += pay; msg += ` · ${TL(pay)}` + useBoot() + discipline(r) + halfNote; halfNote = ''; restAfter(r.energy);
   S.last = `${f.meK} ${r.score[0]} – ${r.score[1]} ${f.oppK} · puanın ${r.rating.toFixed(1)}`;
   nextSpecial(); save(); tab = 'durum'; view = 'hub'; render(); toast(msg);
 }
@@ -610,7 +623,42 @@ const engPerk = match => ({ after: !!BOOTS[S.boots].after, d90: !!(match && BOOT
 function kickoff() {
   if (S.inj > 0 || ((S.ban > 0 || S.kd > 0) && (!S.sp || S.sp.tip !== 'milli'))) { skipMatch(); return; }
   const f = fixture(); document.body.classList.add('match');
-  window.Match.start({ me: f.meK, opp: f.oppK, meAd: f.meAd, oppAd: f.oppAd, no: S.p.no, lig: f.ust.toLocaleUpperCase('tr-TR'), colMe: f.kol[0][0], colMe2: f.kol[0][1], colOpp: f.kol[1][0], colOpp2: f.kol[1][1], look: { ten: TEN[S.p.ten], sac: SAC[S.p.sac] }, diff: f.diff, energy: S.energy / 100, bench: f.tip === 'lig' && S.rel.hoca < 25, skill: engSkill(), perk: engPerk(true), onEnd: f.tip === 'lig' ? endMatch : endSpecial });
+  window.Match.start({ me: f.meK, opp: f.oppK, meAd: f.meAd, oppAd: f.oppAd, no: S.p.no, lig: f.ust.toLocaleUpperCase('tr-TR'), colMe: f.kol[0][0], colMe2: f.kol[0][1], colOpp: f.kol[1][0], colOpp2: f.kol[1][1], look: { ten: TEN[S.p.ten], sac: SAC[S.p.sac] }, diff: f.diff, energy: S.energy / 100, bench: f.tip === 'lig' && S.rel.hoca < 25, skill: engSkill(), perk: engPerk(true), onHalf: halfTime, shootout: f.tip === 'kupa' || f.tip === 'avrupa' || !!(S.sp && S.sp.turnuva && S.sp.tur >= 3), onEnd: r => { halfEval(r); (f.tip === 'lig' ? endMatch : endSpecial)(r); }, _x: f.tip === 'lig' ? endMatch : endSpecial });
+}
+// ---------- devre arası: soyunma odası ----------
+let halfNote = '', halfObj = null;
+function halfEval(r) { const h = halfObj; halfObj = null; halfNote = ''; if (!h) return; const ok = h.tip === 'puan' ? r.rating >= 7.5 : (r.stats[h.tip] || 0) > h.base;
+  if (ok) { const p = Math.round(wage() / 2); S.money += p; S.rel.hoca = clamp(S.rel.hoca + 5, 0, 100); halfNote = ` · Hocanın isteğini yerine getirdin: prim ${NUM(p)}`; } else { S.rel.hoca = clamp(S.rel.hoca - 2, 0, 100); halfNote = ' · Hocanın isteği yerine gelmedi'; } }
+function halfTime(h, resume) {
+  const f = fixture(), d = h.score[0] - h.score[1], P = { tavir: null, can: false, turbo: false };
+  const hoca = (d > 0 ? 'Hoca sakin: "İyi gidiyoruz, aynı ciddiyetle devam."' : d === 0 ? 'Hoca tahtanın başında: "Bu maç alınır. Biraz daha cesaret istiyorum."' : 'Hoca öfkeli: "Bu oyunla hiçbir yere varamayız! Uyanın artık!"') + (h.rating >= 7.5 ? ' Sana dönüyor: "Sen böyle devam et."' : h.rating < 5 ? ' Sana dönüyor: "Senden çok daha fazlasını bekliyorum."' : '');
+  const g = (h.stats.gol || 0) === 0 ? { tip: 'gol', t: 'İkinci yarıda gol at' } : (h.stats.asist || 0) === 0 ? { tip: 'asist', t: 'İkinci yarıda asist yap' } : { tip: 'puan', t: 'Maçı 7,5 ve üstü puanla bitir' };
+  halfObj = { tip: g.tip, base: h.stats[g.tip] || 0 };
+  const TV = [['dinle', 'Hocayı dinle', 'Talimata uy, takım düzenine gir', 'pano'], ['atesle', 'Takımı ateşle', 'Ayağa kalk, arkadaşlarını gazla', 'megafon'], ['dinlen', 'Sessizce dinlen', 'Nefeslen, bacaklarını dinlendir', 'kalp']].concat(d < 0 && h.rating >= 7 ? [['bencil', 'Topu bana verin', 'Maçı sırtlamak istediğini söyle', 'yildiz']] : []);
+  const el = document.createElement('div'); el.id = 'half'; el.style.cssText = 'position:fixed;inset:0;z-index:6;overflow:auto;-webkit-overflow-scrolling:touch;background:#0b0c0f url(img/half.jpg?v=' + (window.__V || 0) + ') center top/cover no-repeat';
+  const draw = () => { const en = clamp(Math.round(h.energy * 100) + (P.can ? 25 : 0) + (P.turbo ? 50 : 0) + (P.tavir === 'dinlen' ? 12 : 0), 0, 100);
+    el.innerHTML = `<div style="min-height:100%;display:flex;flex-direction:column;gap:12px;padding:max(18px,env(safe-area-inset-top)) 16px 26px;background:linear-gradient(180deg,rgba(11,12,15,.35) 0%,rgba(11,12,15,.82) 34%,rgba(11,12,15,.96) 100%)">
+      <div style="height:118px"></div><div class="mic">Devre arası · soyunma odası</div>
+      <div class="card row" style="justify-content:center;gap:18px;padding:14px"><b style="font-size:17px">${f.meK}</b><b style="font-size:34px;color:var(--acc)">${h.score[0]} – ${h.score[1]}</b><b style="font-size:17px;color:var(--dim)">${f.oppK}</b></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${[['Puan', h.rating.toFixed(1)], ['Pozisyon', h.stats.firsat || 0], ['Gol', h.stats.gol || 0], ['Asist', h.stats.asist || 0]].map(x => `<div class="card col" style="padding:10px 4px;gap:2px;align-items:center"><b style="font-size:19px">${x[1]}</b><span class="mic" style="font-size:9px">${x[0]}</span></div>`).join('')}</div>
+      <div class="card row">${ic('duduk', 44)}<div><div class="mic">Hoca</div><small>${hoca}</small></div></div>
+      <div class="card row" style="outline:1.5px solid var(--acc)">${ic('sozlesme', 44)}<div><div class="mic">Hocanın senden isteği</div><b>${g.t}</b><br><small style="color:var(--dim)">Başarırsan yarım maç primi ve hocanın güveni</small></div></div>
+      <div class="mic">Soyunma odasında ne yapıyorsun?</div>
+      ${TV.map(t => `<div class="card row" data-h="tavir" data-v="${t[0]}" style="${P.tavir === t[0] ? 'outline:2px solid var(--acc)' : ''}">${ic(t[3], 44)}<div><b>${t[1]}</b><br><small style="color:var(--dim)">${t[2]}</small></div></div>`).join('')}
+      <div class="card col"><div class="stat" style="grid-template-columns:64px 1fr 40px"><span>Enerji</span>${bar(en, en >= 50)}<b>%${en}</b></div>
+        <div class="row" style="gap:8px"><button class="btn ghost sm" style="flex:1;${P.can ? 'outline:1.5px solid var(--acc)' : ''}" data-h="can">${P.can ? 'İçecek açıldı' : S.cans ? 'İçecek aç · ' + S.cans + ' kutu' : 'İçeceğin yok'}</button><button class="btn ghost sm" style="flex:1;${P.turbo ? 'outline:1.5px solid var(--acc)' : ''}" data-h="turbo">${P.turbo ? 'Turbo açıldı' : S.tcans ? 'Turbo aç · ' + S.tcans + ' kutu' : 'Turbon yok'}</button></div></div>
+      <button class="btn ${P.tavir ? '' : 'ghost'}" data-h="git">${P.tavir ? 'İkinci yarıya çık' : 'Önce bir tavır seç'}</button></div>`; };
+  el.addEventListener('click', e => { const t = e.target.closest('[data-h]'); if (!t) return; const a = t.dataset.h;
+    if (a === 'tavir') P.tavir = t.dataset.v; else if (a === 'can') { if (S.cans > 0 || P.can) P.can = !P.can; } else if (a === 'turbo') { if (S.tcans > 0 || P.turbo) P.turbo = !P.turbo; }
+    else if (a === 'git') { if (!P.tavir) return; const o = { energy: (P.can ? 0.25 : 0) + (P.turbo ? 0.5 : 0) }; let m = '';
+      if (P.can) S.cans--; if (P.turbo) S.tcans--;
+      if (P.tavir === 'dinle') { o.diff = 0.93; S.rel.hoca = clamp(S.rel.hoca + 2, 0, 100); m = 'Takım düzeni oturdu'; }
+      else if (P.tavir === 'atesle') { if (h.rating < 5.5 && Math.random() < 0.35) { S.rel.takim = clamp(S.rel.takim - 3, 0, 100); m = 'Arkadaşların "önce kendi oyununa bak" dedi'; } else { o.moments = 1; S.rel.takim = clamp(S.rel.takim + 3, 0, 100); m = 'Takım ayağa kalktı'; } }
+      else if (P.tavir === 'dinlen') { o.energy += 0.12; m = 'Nefeslendin'; }
+      else { o.moments = 2; S.rel.hoca = clamp(S.rel.hoca - 3, 0, 100); S.rel.takim = clamp(S.rel.takim - 2, 0, 100); m = 'Toplar artık sana gelecek'; }
+      save(); el.remove(); resume(o); toast(m); return; }
+    draw(); });
+  draw(); document.body.appendChild(el);
 }
 function endMatch(r) {
   const c = club(), o = CLUBS[S.next], d = Math.round((r.rating - 6) * 2.5), x = TIERX[S.tier], pay = wage() + r.stats.gol * S.gol * x + r.stats.asist * S.asist * x + (S.sponsor ? Math.round(S.sponsor.f * imajX()) : 0), star0 = S.star;
@@ -627,12 +675,13 @@ function endMatch(r) {
   S.last = `${c.s} ${r.score[0]} – ${r.score[1]} ${o.s} · puanın ${r.rating.toFixed(1)}`;
   weekTick(r);
   S.week++; let msg = `Maç kazancın ${TL(pay)}` + (gd ? ` · gider ${TL(gd)}` : '');
-  msg += split + b90; if (S.week > 18) msg = seasonEnd();
+  msg += split + b90 + halfNote; halfNote = ''; if (S.week > 18) msg = seasonEnd();
   pickNext(); nextSpecial();
   // olaylar: sponsor, tanışma, transfer ya da rastgele ikilem
   ev = null; const ys = yasam();
   if (S.done) { save(); view = 'emekli'; render(); toast(msg); return; }
-  if (S.askRet) { S.askRet = false; ev = { t: `${S.age} yaşındasın. Bacakların eskisi gibi değil. Futbolu bırakmayı düşünüyor musun?`, o: [['Bir sezon daha', { taraftar: 3 }], ['Futbolu bırak', {}]], ret: true }; }
+  if (S.askNeg && !S.askRet) { S.askNeg = false; const p25 = clamp(0.35 + S.star * 0.1 + (S.rel.hoca - 50) / 200, 0.1, 0.9); ev = { t: `Sezon bitti, ${club().ad} sözleşmeni yenilemek istiyor. Menajerin masada: maç başı ücretin şu an ${NUM(wage())}.`, o: [['Teklifi imzala · %10 zam', {}], [`%25 zam iste · şans %${Math.round(p25 * 100)}`, {}], [`%50 zam iste · şans %${Math.round(clamp(p25 - 0.35, 0.03, 0.6) * 100)}`, {}]], neg: p25 }; }
+  else if (S.askRet) { S.askRet = false; ev = { t: `${S.age} yaşındasın. Bacakların eskisi gibi değil. Futbolu bırakmayı düşünüyor musun?`, o: [['Bir sezon daha', { taraftar: 3 }], ['Futbolu bırak', {}]], ret: true }; }
   else if (S.askMove != null) { const nc = CLUBS[S.askMove], lc = locate(nc.i); S.askMove = null; ev = { t: `Transfer dönemi: ${nc.ad} seni kadrosuna katmak istiyor (${COUNTRY[lc[0]].ad} · ${COUNTRY[lc[0]].ligs[lc[1]]}). Maç başı ücretin %40 artacak.`, o: [['Transferi kabul et', {}], [`${club().ad}'da kal`, { takim: 5, taraftar: 5 }]], tr: nc.i }; }
   else if (!S.nat.in && S.star >= 3) { S.nat.in = true; ev = { t: `${natOf().ad} milli takımına çağrıldın! Sezonda iki milli maça çıkacaksın.`, o: [['Bu formayı gururla giyerim', { taraftar: 5 }]], nt: true }; }
   else if (!S.sponsor && S.star >= 2 && ys >= 10) ev = { t: 'Bir spor içeceği markası seni reklam yüzü yapmak istiyor.', o: [['Anlaşmayı imzala', { taraftar: 2 }], ['Şimdilik bekle', {}]], sp: { ad: 'Kıvılcım Enerji', f: Math.round(300 * S.star * x * (1 + ys / 100)) } };
@@ -649,6 +698,8 @@ function weekTick(r) {
   const o = myCar(S.car); if (o) { o.km += RI(200, 700); if (!S.crew.sofor) o.cond = Math.max(40, o.cond - RI(0, 2)); }
   if (S.crew.sofor) S.cars.forEach(c => { c.cond = 100; });
   S.alk = Math.max(0, S.alk - 25); S.imaj += S.imaj > 50 ? -1 : S.imaj < 50 ? 1 : 0; if (S.crew.asistan) S.rel.taraftar = clamp(S.rel.taraftar + 1, 0, 100);
+  S.money += bizInc(); S.sm.t = Math.round(S.sm.t * (1 + 0.004 * S.star) + 40 * S.star + (r ? r.stats.gol * 350 + r.stats.asist * 150 + Math.max(0, r.rating - 6) * 120 : 0) * (0.5 + S.tier) + (S.imaj - 50) * 6);
+  if (S.sm.t < 100) S.sm.t = 100;
   if (r && r.stats.gol >= 3) haber(`${S.p.ad} ${S.p.soyad} hat-trick yaptı, tribünler ayakta`, 4);
 }
 function yearTick() {
@@ -671,6 +722,7 @@ function seasonEnd() {
   if (S.star >= 2 && S.age < 33 && Math.random() < 0.6) { const u2 = S.star >= 3 && Math.random() < 0.5 ? pick([0, 1, 2, 3].filter(x => x !== S.u)) : S.u, t2 = clamp(S.tier + (S.star >= 3 || u2 === S.u ? 1 : 0), 0, 2), cand = S.lg[u2][t2].filter(i => i !== S.club); S.askMove = pick(weak(cand, 5)); }
   if (S.eu.in) msg += ' · Avrupa Kupası bileti alındı'; if (S.tur) msg += ' · Yaz: Milletler Kupası';
   S.kar.sezon++; if (pos === 1) S.kar.samp++; S.kar.tepe = Math.max(S.kar.tepe, S.tier); S.cup = { alive: true, r: 0, w: 0 }; S.nat.w = 0; S.cy = 0;
+  S.askNeg = true;
   S.week = 1; S.year++; S.age++; if (S.age >= 38) S.done = true; else if (S.age >= 33) S.askRet = true; if (S.d90.own && !S.d90.inf) S.d90.left = D90.sezon; S.table = newTable(S.lg, S.u, S.tier); S.st = { mac: 0, gol: 0, asist: 0 };
   if (S.age >= 30) for (const k of ['hiz', 'guc']) S.skills[k] = clamp(S.skills[k] - 2, 0, 99);
   return msg;
@@ -726,6 +778,15 @@ $.addEventListener('click', e => {
   else if (a === 'hire') { const f = v === 'menajer' ? 3000 : 2500; if (S.money < f) { toast('Paran yetmiyor'); return; } S.money -= f; S.staff[v] += 15; save(); toast('Anlaşma tamam · 15 maç'); }
   else if (a === 'hang') { const c = v === 'takim' ? 200 : 0; if (S.energy < 10) { toast('Enerjin yetmiyor'); return; } if (S.money < c) { toast('Paran yetmiyor'); return; } addEnergy(-10); S.money -= c; S.rel[v] = clamp(S.rel[v] + 6, 0, 100); save(); toast('İlişki +6'); }
   else if (a === 'life') { lifeTab = v; }
+  else if (a === 'buybiz') { const b = BIZ.find(x => x.id === v), f = bf(b); if (S.money < f) { toast('Paran yetmiyor'); return; } S.money -= f; S.biz.push(v); if (v === 'okul') S.rel.taraftar = clamp(S.rel.taraftar + 10, 0, 100); haber(`${S.p.ad} ${S.p.soyad} iş dünyasına girdi: ${b.ad.toLocaleLowerCase('tr-TR')} açtı`, v === 'okul' ? 4 : 1); save(); toast(`${b.ad} artık senin · haftada ${NUM(bg(b))}`); }
+  else if (a === 'post') { const wk = S.year * 100 + S.week, t0 = S.sm.t;
+    if (v === 'reklam') { if (S.sm.t < 20000) { toast('Reklam için en az 20 B takipçi gerek'); return; } if (wk - S.sm.sk < 3 && S.sm.sk) { toast('Yeni reklam için birkaç hafta bekle'); return; } const p = Math.round(S.sm.t * 0.05 / 100) * 100; S.sm.sk = wk; S.money += p; S.sm.t = Math.round(S.sm.t * 0.99); S.imaj = clamp(S.imaj - 1, 0, 100); save(); toast(`Reklam paylaşıldı · ${NUM(p)} kazandın, imaj −1`); }
+    else { if (S.sm.k === wk) { toast('Bu hafta paylaşım yaptın'); return; } S.sm.k = wk; let m;
+      if (v === 'mac') { S.sm.t = Math.round(S.sm.t * 1.03 + 150 * S.star); m = 'Maç karesi beğeni topladı'; }
+      else if (v === 'luks') { const k = Math.max(0, ...S.cars.map(o => CM(o.mid).k)) + S.home * 2; if (k < 6) { S.sm.t = Math.round(S.sm.t * 1.005); m = 'Gösterecek pek bir şey yoktu, ilgi görmedi'; } else { S.sm.t = Math.round(S.sm.t * (1.03 + k * 0.004) + 300); S.imaj = clamp(S.imaj - 1, 0, 100); m = 'Lüks hayat ilgi çekti ama gösteriş diyenler oldu · imaj −1'; } }
+      else { if (!S.partner && !S.fam.ev && !S.kids) { S.sm.t = Math.round(S.sm.t * 1.01); m = 'Sade bir aile fotoğrafı paylaştın'; } else { S.sm.t = Math.round(S.sm.t * 1.025 + 200); S.imaj = clamp(S.imaj + 1, 0, 100); if (S.partner) S.partner.v = clamp(S.partner.v + 3, 0, 100); m = 'Sıcak bir kare, herkes sevdi · imaj +1'; } }
+      save(); toast(`${m} · +${SMF(Math.max(0, S.sm.t - t0))} takipçi`); } }
+  else if (a === 'sonra') { S.sonra = v; save(); }
   else if (a === 'gar') { garTab = v; } else if (a === 'cls') { carCls = v; } else if (a === 'wb') { wBrand = v; } else if (a === 'col') { selCol[t.dataset.k] = v; }
   else if (a === 'crew') { S.crew[v] = !S.crew[v]; save(); toast(S.crew[v] ? `${CREW[v].ad} işe başladı` : `${CREW[v].ad} ile yollar ayrıldı`); }
   else if (a === 'buynew' || a === 'buyused') { const l = a === 'buyused' ? cMarket().find(x => x.lid === v) : null, m = CM(l ? l.mid : v), f = l ? l.price : cp(m);
@@ -772,6 +833,7 @@ $.addEventListener('click', e => {
     if (+v === 0 && ev.sp) { S.sponsor = ev.sp; toast(`Sponsor: maç başı ${TL(ev.sp.f)}`); }
     else if (+v === 0 && ev.pt) { S.partner = { ad: pick(['Defne', 'Elif', 'Zeynep', 'Selin', 'Ece', 'Deniz', 'Melis', 'İpek']), v: 40, st: 0 }; toast(`${S.partner.ad} ile görüşmeye başladın`); }
     else if (+v === 0 && ev.tr != null) { S.club = ev.tr; { const lc = locate(S.club); if (lc[0] !== S.u || lc[1] !== S.tier) { S.u = lc[0]; S.tier = lc[1]; S.table = newTable(S.lg, S.u, S.tier); S.cup = { alive: true, r: 0, w: 0 }; S.kar.tepe = Math.max(S.kar.tepe, S.tier); } } S.sp = null; S.ucret = Math.round(S.ucret * 1.4); S.rel.hoca = 40; S.rel.takim = 35; S.rol = 'Yeni transfer'; pickNext(); nextSpecial(); toast(`${club().ad}'a transfer oldun`); }
+    if (ev.neg) { const p = +v === 0 ? 1 : +v === 1 ? ev.neg : clamp(ev.neg - 0.35, 0.03, 0.6), z = [1.1, 1.25, 1.5][+v]; if (Math.random() < p) { S.ucret = Math.round(S.ucret * z); toast(`Sözleşme imzalandı · %${Math.round((z - 1) * 100)} zam`); } else { S.ucret = Math.round(S.ucret * 1.04); S.rel.hoca = clamp(S.rel.hoca - 4, 0, 100); toast('Kulüp reddetti: %4 zamla imzaladın, yönetim kırgın'); } }
     if (ev.kid) { S.kids++; haber(`${S.p.ad} ${S.p.soyad} baba oldu`, 3); toast('Aileniz büyüyor'); }
     const ret = +v === 1 && ev.ret; if (ret) S.done = true;
     ev = null; save(); view = ret ? 'emekli' : 'hub'; }
@@ -779,7 +841,7 @@ $.addEventListener('click', e => {
   else if (a === 'look') { S.p[t.dataset.k] = +v; save(); }
   else if (a === 'no') { S.p.no = clamp(S.p.no + +v, 1, 99); save(); }
   else if (a === 'heal') { const f = 1500 * TIERX[S.tier]; if (S.money < f) { toast('Paran yetmiyor'); return; } S.money -= f; S.inj = Math.max(0, S.inj - 1); save(); toast(S.inj ? `Tedavi oldun · ${S.inj} hafta kaldı` : 'Tedavi oldun · sahaya dönebilirsin'); }
-  const keepers = ['set', 'offer', 'tab', 'drink', 'buypack', 'buyboot', 'buy90', 'buyitem', 'heal', 'look', 'no', 'hire', 'hang', 'date', 'shop', 'life', 'buyhome', 'buycar', 'sellcar', 'drive', 'famev', 'gece', 'bagis', 'rel', 'gar', 'cls', 'wb', 'col', 'crew', 'buynew', 'buyused', 'eks', 'bakim', 'buyw', 'sellw', 'gez'], keep = keepers.includes(a) ? ($.querySelector('.scr') || {}).scrollTop : 0;
+  const keepers = ['set', 'offer', 'tab', 'drink', 'buypack', 'buyboot', 'buy90', 'buyitem', 'heal', 'look', 'no', 'hire', 'hang', 'date', 'shop', 'life', 'buyhome', 'buycar', 'sellcar', 'drive', 'famev', 'gece', 'bagis', 'rel', 'gar', 'cls', 'wb', 'col', 'crew', 'buynew', 'buyused', 'eks', 'bakim', 'buyw', 'sellw', 'gez', 'buybiz', 'post', 'sonra'], keep = keepers.includes(a) ? ($.querySelector('.scr') || {}).scrollTop : 0;
   render(); if (keep) $.querySelector('.scr').scrollTop = keep;
 });
 window.__app = { get S() { return S; }, set S(x) { S = x; }, render, go(v) { view = v; render(); } };

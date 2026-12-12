@@ -163,18 +163,19 @@ function mk(x, y, o) { return Object.assign({ x: clamp(x, 2, PW - 2), y: clamp(y
 let namePool = [];
 function nm() { if (!namePool.length) namePool = NAMES.slice().sort(() => Math.random() - 0.5); return namePool.pop(); }
 
-const DRILL_TYPE = { pas: 'pas', sut: 'sut', duran: 'frikik', teknik: 'falso', hiz: 'surme' };
+const DRILL_TYPE = { pas: 'pas', sut: 'sut', duran: 'frikik', teknik: 'falso', hiz: 'surme', penalti: 'frikik', kafa: 'kafa', birebir: 'kapma' };
 // Zorluk (st.diff: 0.72 kolay .. 1.45 çok zor): kaleci daha uzağa yetişir, savunmacılar daha hızlı koşup daha geniş alanda araya girer, top süren rakip hızlanır.
 function tune(m) { const K = st.diff || 1; if (K === 1 || !m) return; m.gkK = (m.gkK || 1) * (1 + (K - 1) * 0.85); m.dK = 1 + (K - 1) * 0.85; for (const d of m.defs || []) d.sp *= 1 + (K - 1) * 0.7; if (m.kap) m.kap.sp *= 1 + (K - 1) * 0.35; }
 function makeMoment(ft, dr) { makeMoment0(ft, dr); if (!dr) tune(st.m); }
 function makeMoment0(ft, dr) {
-  const sub = dr ? '' : ft || pick(['sut', 'sut', 'pas', 'pas', 'pas', 'frikik', 'kafa', 'korner', 'kapma', 'kapma', 'uzak', 'uzak', 'orta', 'orta']);
-  const type = dr ? DRILL_TYPE[dr.kind] : sub === 'uzak' ? 'sut' : sub === 'orta' ? 'pas' : sub;
+  const sub = dr ? (dr.kind === 'penalti' ? 'penalti' : '') : ft || (Math.random() < 0.035 ? 'penalti' : pick(['sut', 'sut', 'pas', 'pas', 'pas', 'frikik', 'kafa', 'korner', 'kapma', 'kapma', 'uzak', 'uzak', 'orta', 'orta']));
+  const type = dr ? DRILL_TYPE[dr.kind] : sub === 'uzak' ? 'sut' : sub === 'orta' ? 'pas' : sub === 'penalti' ? 'frikik' : sub;
   const m = { type, sub, t: 0, mates: [], defs: [], wall: [], shotT: 0, origin: null, done: false, res: null, strikeT: 0, pressure: 0, touches: 0, dribble: false, touched: false, act: '' };
   const sg = Math.random() < 0.5 ? -1 : 1;
   let px, py;
   const lv = dr ? dr.level : 0;
-  if (dr && dr.kind === 'sut') { px = GX + R(-8, 8); py = Math.min(30, 13 + 1.6 * lv); }
+  if (sub === 'penalti') { px = GX; py = 11.6; }                      // penaltı noktası
+  else if (dr && dr.kind === 'sut') { px = GX + R(-8, 8); py = Math.min(30, 13 + 1.6 * lv); }
   else if (dr && dr.kind === 'duran') { px = GX + R(-7, 7); py = Math.min(28, 18 + 0.8 * lv); }
   else if (type === 'falso') { px = GX + R(-2, 2); py = 20; }
   else if (type === 'surme') { px = GX + R(-5, 5); py = 46; }
@@ -192,8 +193,12 @@ function makeMoment0(ft, dr) {
   const D = (x, y, o) => { const e = mk(x, y, o); m.defs.push(e); return e; };
   const M = (x, y, o) => { const e = mk(x, y, Object.assign({ name: nm() }, o)); m.mates.push(e); return e; };
   if (type === 'korner') { m.ball.x = GX + sg * 33.6; m.ball.y = 0.5; m.me.x = GX + sg * 34.55; m.me.y = 0.05; }   // kullanan oyuncu köşenin dışında, topun arkasında, yüzü sahaya dönük
-  if (dr) {                                   // ---- antrenman sahneleri (seviye arttıkça zorlaşır)
-    m.drill = dr;
+  if (dr) m.drill = dr;
+  if (sub === 'penalti') {                     // penaltı: baraj yok, kaleci çizgide; maçta, seri atışta ve antrenmanda aynı sahne
+    m.pen = true; m.gkK = dr ? Math.min(1.2, 0.72 + 0.05 * lv) : 0.92; if (st.so) m.so = true;
+    M(GX - 9, 19.5); M(GX + 8, 20); M(GX + 2, 21.5);
+    if (!dr) say(st.so ? 'Seri penaltı atışı: sıra sende' : 'Penaltı! Topun başında sen varsın', 'me');
+  } else if (dr && dr.kind !== 'kafa' && dr.kind !== 'birebir') {   // ---- antrenman sahneleri (seviye arttıkça zorlaşır); kafa ve bire bir maç sahnesini kullanır
     if (dr.kind === 'pas') { const d = Math.min(32, 12 + 2.2 * lv), a = R(-0.7, 0.7) - Math.PI / 2, v = Math.min(4.5, 1.8 + 0.3 * lv) * (Math.random() < 0.5 ? -1 : 1);
       M(px + Math.cos(a) * d, py + Math.sin(a) * d, { run: { x: v, y: 0 } });
       if (lv >= 3) D((px + m.mates[0].x) / 2 + sg * 1.8, (py + m.mates[0].y) / 2); if (lv >= 6) D((px + m.mates[0].x) / 2 - sg * 2.6, (py + m.mates[0].y) / 2 - 3); }
@@ -283,7 +288,7 @@ const MAXPULL = 165, DRIB = 0, GRAB = 64;      // topun GRAB px yakınından çe
 cv.addEventListener('pointerdown', e => {
   e.preventDefault(); const p = pt(e); SFX.init();
   if (st.phase === 'idle') return;
-  if (st.phase === 'full' && st.onEnd) { const cb = st.onEnd; st.onEnd = null; st.phase = 'idle'; SFX.swell(0.0001); cb({ score: st.score.slice(), rating: st.rating, stats: Object.assign({}, st.stats), energy: st.energy, cards: Object.assign({}, st.cards), inj: st.inj, off: st.off }); return; }
+  if (st.phase === 'full' && st.onEnd) { const cb = st.onEnd; st.onEnd = null; st.phase = 'idle'; SFX.swell(0.0001); cb({ score: st.score.slice(), pens: st.pens || null, rating: st.rating, stats: Object.assign({}, st.stats), energy: st.energy, cards: Object.assign({}, st.cards), inj: st.inj, off: st.off }); return; }
   if (st.phase === 'menu' || st.phase === 'full') { newMatch(); SFX.whistle(); return; }
   if (st.phase === 'drillEnd') { const d = st.drill, cb = d.onEnd; st.drill = null; st.phase = 'idle'; if (cb) cb({ hits: d.hits, balls: d.balls, passed: d.hits >= d.need }); return; }
   if (st.phase === 'aim' && canRun(st.m) && hyp(p.x - joySw().x, p.y - joySw().y) < 22) { JOY.side = JOY.side === 'r' ? 'l' : 'r'; try { localStorage.setItem('onbir_joy', JOY.side); } catch (e2) { } return; }
@@ -448,7 +453,7 @@ function updateFly(m, dt) {
       if (Math.abs(off - GHALF) < 0.18 && b.z < GH + 0.1) { b.vy = Math.abs(b.vy) * 0.5; b.vx *= -0.4; b.y = 0.1; return fin('direk', 'Top direkten döndü!', 'me', 0.2); }
       if (off < GHALF && b.z > GH - 0.08 && b.z < GH + 0.14) { b.vy = Math.abs(b.vy) * 0.4; b.vz = 3; b.y = 0.1; return fin('direk', 'Üst direk! Kıl payı', 'me', 0.2); }
       if (off < GHALF && b.z < GH) {
-        st.score[0]++; if (!m.mateShot) st.stats.gol++; b.vx *= 0.15; b.vy *= 0.15;
+        if (!m.so) { st.score[0]++; if (!m.mateShot) st.stats.gol++; } b.vx *= 0.15; b.vy *= 0.15;
         return fin('gol', `Gol! ${Math.round(hyp(m.origin.x - GX, m.origin.y))} metreden ${Math.abs(b.spin) > 0.45 ? 'falsolu ' : ''}harika vuruş`, 'me', 2);
       }
       return fin('disari', b.z >= GH && off < GHALF ? 'Top üstten auta gitti' : 'Top yandan auta çıktı', 'me', m.toGoal ? -0.1 : -0.3);
@@ -547,18 +552,33 @@ function updateAim(m, dt, slow) {
 
 function endMoment() {
   const m = st.m, d = st.drill; st.m = null; st.labels = [];
-  if (d) { const okk = d.kind === 'pas' ? (m.res === 'pas' || m.res === 'asist') : d.kind === 'hiz' ? m.res === 'parkur' : m.res === 'gol'; d.log.push(okk); if (okk) d.hits++;
+  if (d) { const okk = d.kind === 'pas' ? (m.res === 'pas' || m.res === 'asist') : d.kind === 'hiz' ? m.res === 'parkur' : d.kind === 'birebir' ? m.res === 'kapma' : m.res === 'gol'; d.log.push(okk); if (okk) d.hits++;
     if (d.log.length < d.balls) makeMoment(null, d); else { st.phase = 'drillEnd'; (d.hits >= d.need ? SFX.roar : SFX.groan)(); } return; }
+  if (st.so && m.so) { st.so.last = m.res; }
   st.phase = 'talk'; st.tAcc = -0.5;
 }
 
 // ---------- maç akışı ----------
 const FILL_ME = ['topu ceza sahasına soktu...', 'için iyi bir orta...', 'kanattan geliyor...', 'kaleye yaklaştı...'];
 const FILL_END = ['Ama top uzaklaştırıldı', 'Ama şut engellendi', 'Ancak şut dışarı gitti', 'Kaleci topu aldı', 'Fırsat kaçtı'];
+// Seri penaltılar: beşer atış, sonra seri bitene kadar birer atış. 1., 3. ve 5. atışı sen kullanırsın (oyundaysan).
+function soTick(dt) {
+  const s = st.so; s.t -= dt; if (s.t > 0) return;
+  const skor = () => `${s.a} – ${s.b}`, bitti = () => { const kalan = Math.max(0, 5 - s.r); return (s.r >= 5 && s.a !== s.b) || s.a > s.b + kalan || s.b > s.a + kalan; };
+  if (s.step === 'meRes') { if (s.last === 'gol') s.a++; s.r++; s.step = 'opp'; s.t = 0.9; say(`Penaltılar ${skor()}`, 'n', { sub: true }); if (bitti()) s.step = 'son'; return; }
+  if (s.step === 'son') { s.done = true; st.pens = [s.a, s.b]; say(`Penaltılar bitti: ${skor()}`, 'n', { head: true }); st.phase = 'full'; SFX.whistle(); return; }
+  if (s.step === 'opp') { const g = Math.random() < 0.76; if (g) s.b++; say(`${TEAM.oppL || TEAM.opp} ${g ? 'penaltıyı gole çevirdi' : 'penaltıyı kaçırdı!'}`, 'opp'); if (g) SFX.groan(); else SFX.ooh(); s.step = 'me'; s.t = 1.2; return; }
+  if (!st.off && s.r % 2 === 0) { s.step = 'meRes'; s.last = null; s.t = 0.6; makeMoment('penalti'); st.stats.firsat--; return; }
+  const g = Math.random() < 0.78; if (g) s.a++; say(`${pick(NAMES)} ${g ? 'penaltıyı attı' : 'penaltıyı kaçırdı!'}`, 'me'); s.r++; s.step = 'opp'; s.t = 1.2; say(`Penaltılar ${skor()}`, 'n', { sub: true }); if (bitti()) s.step = 'son';
+}
 function tickTalk(dt) {
+  if (st.so && !st.so.done) { soTick(dt); return; }
   st.tAcc += dt; if (st.tAcc < 0.22) return; st.tAcc = 0; st.min++; st.energy = Math.max(0.1, st.energy - 0.004);
-  if (st.min === 45) say(`Devre arası ${st.score[0]} - ${st.score[1]}`, 'n', { head: true });
-  if (st.min >= 90) { say('Maç bitti!', 'n', { head: true }); st.phase = 'full'; SFX.whistle(); return; }
+  if (st.min === 45) { say(`Devre arası ${st.score[0]} - ${st.score[1]}`, 'n', { head: true });
+    if (st.onHalf && !st.off) { st.phase = 'half'; SFX.whistle(); SFX.swell(0.02); const cb = st.onHalf;      // soyunma odası: uygulama ekranı açar, seçimle geri döner
+      cb({ score: st.score.slice(), rating: st.rating, stats: Object.assign({}, st.stats), energy: st.energy }, o => { o = o || {}; st.energy = clamp(st.energy + (o.energy || 0), 0.05, 1); if (o.diff) st.diff = (st.diff || 1) * o.diff; for (let i = 0; i < (o.moments || 0); i++) st.moments.push(Math.floor(R(50, 88))); st.moments.sort((a, b) => a - b); st.phase = 'talk'; st.tAcc = -0.4; say('İkinci yarı başladı', 'n', { head: true }); SFX.whistle(); });
+      return; } }
+  if (st.min >= 90) { if (st.shootout && st.score[0] === st.score[1]) { st.so = { a: 0, b: 0, r: 0, step: 'opp', t: 1.4, last: null, done: false }; say('Uzatmalar da bitti: seri penaltılar!', 'n', { head: true }); SFX.whistle(); return; } say('Maç bitti!', 'n', { head: true }); st.phase = 'full'; SFX.whistle(); return; }
   if (!st.off && st.min === 65 && st.moments.length && (st.rating < 5 || st.energy < 0.22)) { st.off = 'degisiklik'; st.moments = []; say(st.energy < 0.22 ? 'Yoruldun, hoca seni oyundan aldı' : 'Kötü gidiyorsun, hoca seni oyundan aldı', 'n', { head: true }); }
   if (st.moments.length && st.min >= st.moments[0]) { st.moments.shift(); makeMoment(); return; }
   const r = Math.random();
@@ -670,11 +690,11 @@ function drawStrike(m) {
 
 function glass(x, y, w, h, r) { g.fillStyle = 'rgba(11,12,15,.82)'; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 1; g.stroke(); }
 function drawDrillHUD(m) {
-  const d = st.drill, nm = { pas: 'Pas', sut: 'Şut', duran: 'Duran top', teknik: 'Falso', hiz: 'Top sürme' }[d.kind], t = `${nm} · Seviye ${d.level}`;
+  const d = st.drill, nm = { pas: 'Pas', sut: 'Şut', duran: 'Duran top', teknik: 'Falso', hiz: 'Top sürme', penalti: 'Penaltı', kafa: 'Kafa topu', birebir: 'Bire bir savunma' }[d.kind], t = `${nm} · Seviye ${d.level}`;
   g.font = `700 13px ${FONT}`; const tw = Math.max(150, g.measureText(t).width + 28); glass(10, 52, tw, 34, 17); g.fillStyle = T.txt; g.textAlign = 'left'; g.fillText(t, 24, 73.5);
   const w = d.balls * 18 + 16; glass(W - w - 10, 52, w, 34, 17);
   for (let i = 0; i < d.balls; i++) { const x = W - w - 10 + 17 + i * 18; g.fillStyle = i < d.log.length ? (d.log[i] ? T.acc : '#5a5f69') : 'rgba(255,255,255,.18)'; g.beginPath(); g.arc(x, 69, 6, 0, 7); g.fill(); if (i === d.log.length) { g.strokeStyle = T.txt; g.lineWidth = 1.5; g.stroke(); } }
-  const tip = { pas: 'Koşan arkadaşının önüne at', sut: 'Kaleciyi geç', duran: 'Barajı aşır, golü bul', teknik: 'Mankenlerin etrafından falsoyla dolaştır', hiz: 'Analogla topu halkalara sür' }[d.kind];
+  const tip = { pas: 'Koşan arkadaşının önüne at', sut: 'Kaleciyi geç', duran: 'Barajı aşır, golü bul', teknik: 'Mankenlerin etrafından falsoyla dolaştır', hiz: 'Analogla topu halkalara sür', penalti: 'Köşeyi seç, kaleciyi avla', kafa: 'Top gelince ekranı çek, köşeye vur', birebir: 'Analogla rakibin önünü kes' }[d.kind];
   if (st.phase === 'aim' && m && !m.touched) { g.font = `600 12px ${FONT}`; const w2 = g.measureText(tip).width + 28; glass(W / 2 - w2 / 2, H - 92, w2, 30, 15); g.fillStyle = T.txt; g.textAlign = 'center'; g.fillText(tip, W / 2, H - 72.5); }
   if (m && m.gates) { g.font = `800 14px ${FONT}`; glass(W / 2 - 36, 96, 72, 30, 15); g.fillStyle = m.timeLeft < 4 ? '#ff6b5a' : T.txt; g.textAlign = 'center'; g.fillText(Math.max(0, m.timeLeft).toFixed(1) + ' sn', W / 2, 116); }
 }
@@ -816,8 +836,8 @@ function step(dt) {
   }
   else if (st.phase === 'result') { m.t += dt; if (m.t < 1.5) { stepBall(m, dt); if (m.res === 'gol' || m.res === 'asist') netHold(m.ball); } if (m.t > 2.6) endMoment(); }
 }
-window.Match = { drill(o) { const dc = o.col || ['#e0362b', '#f2f4f7']; applyKits(dc[0], hueFar(dc[0], '#2f5fe0') ? '#2f5fe0' : '#f5c518', dc[1], '#f2f4f7', o.look); Object.assign(skill, SKILL0, o.skill || {}); Object.assign(perk, { after: false, d90: false }, o.perk || {}); st.energy = o.energy == null ? 1 : o.energy; st.onEnd = null; st.wind = { x: 0, y: 0 }; st.log = []; st.stats = { firsat: 0, gol: 0, asist: 0, pas: 0 }; st.drill = { kind: o.kind, level: o.level || 1, balls: o.balls || 5, need: o.need || 3, hits: 0, log: [], onEnd: o.onEnd, trial: !!o.trial }; SFX.init(); SFX.swell(0.02); fit(); makeMoment(null, st.drill); },
-  start(o) { st.drill = null; TEAM.me = o.me; TEAM.opp = o.opp; st.no = o.no || 0; TEAM.meL = o.meAd || o.me; TEAM.oppL = o.oppAd || o.opp;   // me/opp: skor tablosundaki kısaltma, meL/oppL: anlatımdaki tam ad
+window.Match = { drill(o) { const dc = o.col || ['#e0362b', '#f2f4f7']; applyKits(dc[0], hueFar(dc[0], '#2f5fe0') ? '#2f5fe0' : '#f5c518', dc[1], '#f2f4f7', o.look); Object.assign(skill, SKILL0, o.skill || {}); Object.assign(perk, { after: false, d90: false }, o.perk || {}); st.energy = o.energy == null ? 1 : o.energy; st.onEnd = null; st.so = null; st.onHalf = null; st.shootout = false; st.wind = { x: 0, y: 0 }; st.log = []; st.stats = { firsat: 0, gol: 0, asist: 0, pas: 0 }; st.drill = { kind: o.kind, level: o.level || 1, balls: o.balls || 5, need: o.need || 3, hits: 0, log: [], onEnd: o.onEnd, trial: !!o.trial }; SFX.init(); SFX.swell(0.02); fit(); makeMoment(null, st.drill); },
+  start(o) { st.drill = null; TEAM.me = o.me; TEAM.opp = o.opp; st.no = o.no || 0; st.onHalf = o.onHalf || null; st.shootout = !!o.shootout; st.so = null; st.pens = null; TEAM.meL = o.meAd || o.me; TEAM.oppL = o.oppAd || o.opp;   // me/opp: skor tablosundaki kısaltma, meL/oppL: anlatımdaki tam ad
     TEAM.lig = o.lig || TEAM.lig; if (o.colMe) COL.me = o.colMe; if (o.colOpp) COL.opp = o.colOpp; if (!(o.colMe && o.colOpp)) { COL.me = '#e0362b'; COL.opp = '#2f5fe0'; } applyKits(COL.me, COL.opp, o.colMe2, o.colOpp2, o.look); Object.assign(skill, SKILL0, o.skill || {}); Object.assign(perk, { after: false, d90: false }, o.perk || {}); st.onEnd = o.onEnd || null; st.m = null; st.diff = o.diff || 1; SFX.init(); newMatch(o.energy); if (o.bench) { st.moments = st.moments.filter(x => x > 55); say('Yedek kulübesinde başladın', 'n', { head: true }); } SFX.swell(0.05); SFX.whistle(); fit(); } };
 window.__kit = KIT; window.__step = step; window.__render = render; window.__launch = launch; window.__makeMoment = makeMoment; window.__newMatch = newMatch;
 
