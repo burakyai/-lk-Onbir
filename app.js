@@ -427,7 +427,7 @@ const V = {
       <p style="position:relative;text-align:center;max-width:250px">On altı yaşında, alt ligde başla. Maçta top sende, saha dışında hayat sende.</p></div>
       <div class="col"><div class="mic">Kariyerler · ${SLOTS} kayıt yuvası</div>${Array.from({ length: SLOTS }, (_, i) => { const j = raw(i); if (!j || !j.p) return `<div class="card row" data-a="new" data-v="${i}" style="padding:12px 14px;border:1px dashed var(--line)">${icb('formano', 44)}<div style="flex:1"><b>Boş yuva ${i + 1}</b><br><small style="color:var(--dim)">Yeni kariyer başlat</small></div><b style="color:var(--acc);font-size:22px">+</b></div>`;
         const c = CM2(j); return `<div class="card row" style="padding:12px 14px;${i === slot ? 'outline:1.5px solid var(--acc)' : ''}"><div class="row" data-a="slot" data-v="${i}" style="flex:1;min-width:0">${c ? badge(c, 44) : icb('formano', 44)}<div style="min-width:0"><b>${esc(j.p.ad)} ${esc(j.p.soyad)}</b><br><small style="color:var(--dim)">${j.done ? 'Emekli' : (c ? c.ad : '') + ' · ' + j.age + ' yaş'} · ${j.year}. sezon</small></div></div><button class="btn ghost sm" data-a="delslot" data-v="${i}" style="padding:0 12px;${delAsk === i ? 'color:#ff5a4d' : ''}">${delAsk === i ? 'Emin misin?' : 'Sil'}</button></div>`; }).join('')}
-      <button class="btn ghost" data-a="quick">Hızlı maç</button><button class="btn ghost sm" data-a="sestest">Ses testi</button><p id="sesr" style="font-size:12px;text-align:center;min-height:30px"></p></div>
+      <button class="btn ghost" data-a="quick">Hızlı maç</button>${sesCard()}<p id="sesr" style="font-size:12px;text-align:center;min-height:30px"></p></div>
       <p style="text-align:center;font-size:11px">Erken sürüm · ${window.__V || ""}</p></div>`;
   },
   create() {
@@ -661,6 +661,11 @@ function hedefList() { const all = HEDEF.map(h => { const [a, b] = h[2](); retur
   return `<div class="card col"><div class="row">${ic('artis', 40)}<div style="flex:1"><b>Kariyer hedefleri</b><br><small style="color:var(--dim)">${done} / ${HEDEF.length} tamamlandı · her biri para ve gelişim puanı kazandırır</small></div></div>${bar(done / HEDEF.length * 100, true)}</div>
     ${next.map(({ h, a, b }) => `<div class="card col" style="padding:12px 14px;gap:6px"><div class="row">${ic(h[5], 34)}<div style="flex:1"><b style="font-size:14px">${h[1]}</b><br><small style="color:var(--dim)">${h[3] ? NUM(Math.round(h[3] * PAYX[S.u])) + ' para · ' : ''}+${h[4]} gelişim puanı</small></div><small style="color:var(--dim)">${b > 1000 ? MNF(Math.min(a, b)) + ' / ' + MNF(b) : b > 1 ? Math.min(a, b) + ' / ' + b : ''}</small></div>${b > 1 ? bar(Math.min(100, a / b * 100)) : ''}</div>`).join('')}
     ${done ? `<div class="mic">Tamamlananlar</div>` + all.filter(x => x.ok).map(({ h }) => `<div class="card row" style="padding:10px 14px;opacity:.75">${ic(h[5], 28)}<b style="flex:1;font-size:13px">${h[1]}</b><span class="mic" style="color:var(--acc)">${S.hed[h[0]]}. sezon</span></div>`).join('') : ''}`; }
+// Ses ayarı: video izlerken ya da müzik dinlerken oyunun onları durdurmaması için
+const SESM = [['karis', 'Diğer seslerle', 'Video ve müzik durmaz; telefon sessizdeyse oyun da sessiz'], ['oncelik', 'Oyun öncelikli', 'Sessiz tuşunda bile çalar; videoyu, müziği durdurur'], ['kapali', 'Kapalı', 'Oyunda hiç ses yok']];
+function sesCard() { const m = (window.__sfx && window.__sfx.mode) || 'karis', d = SESM.find(x => x[0] === m) || SESM[0];
+  return `<div class="card col" style="gap:8px;padding:12px"><div class="mic">Ses</div><div class="row" style="gap:6px">${SESM.map(([k, n]) => `<button class="btn sm ${k === m ? '' : 'ghost'}" style="flex:1;padding:0 4px;font-size:12px" data-a="sesmod" data-v="${k}">${n}</button>`).join('')}</div>
+    <small style="color:var(--dim)">${d[2]}</small>${m !== 'kapali' ? '<button class="btn ghost sm" data-a="sestest">Ses testi</button>' : ''}</div>`; }
 function crewCard(k) { const c = CREW[k], on = S.crew[k]; return `<div class="card col"><div class="row">${ic(k, 64)}<div><b style="font-size:16px">${c.ad}</b><br><small style="color:var(--dim)">${c.d}</small></div></div><button class="btn sm ${on ? 'ghost' : ''}" style="width:100%" data-a="crew" data-v="${k}">${on ? 'İşten çıkar' : 'İşe al'} · haftalık ${NUM(c.f)}</button></div>`; }
 function nav(cur) {
   const it = (k, n) => `<div data-a="go" data-v="${cur === k ? 'hub' : k}" style="${cur === k ? 'outline:1.5px solid var(--txt)' : ''}">${ic(NAVI[k], 26)}${cur === k ? 'Ana sayfa' : n}</div>`;
@@ -915,6 +920,7 @@ $.addEventListener('click', e => {
   else if (a === 'offer') { draft.pick = +v; }
   else if (a === 'sign') { startCareer(); return; }
   else if (a === 'tab') { tab = v; }
+  else if (a === 'sesmod') { window.__sfx.setMode(v); toast(SESM.find(x => x[0] === v)[1] + (v === 'karis' ? ': video ve müzik artık durmaz' : v === 'oncelik' ? ': oyun sesi öne geçer' : ': ses kapalı')); }
   else if (a === 'sestest') { toast('Ses testi: iki bip duymalısın…'); window.__sfxTest(r => { const el = document.getElementById('sesr'); if (el) el.textContent = r; }); return; }
   else if (a === 'go') { view = v; }
   else if (a === 'title') { view = 'title'; }
@@ -998,7 +1004,7 @@ $.addEventListener('click', e => {
   else if (a === 'look') { S.p[t.dataset.k] = +v; save(); }
   else if (a === 'no') { S.p.no = clamp(S.p.no + +v, 1, 99); save(); }
   else if (a === 'heal') { const f = 1500 * TIERX[S.tier]; if (S.money < f) { toast('Paran yetmiyor'); return; } S.money -= f; S.inj = Math.max(0, S.inj - 1); save(); toast(S.inj ? `Tedavi oldun · ${S.inj} hafta kaldı` : 'Tedavi oldun · sahaya dönebilirsin'); }
-  const keepers = ['set', 'offer', 'tab', 'drink', 'buypack', 'buyboot', 'buy90', 'buyitem', 'heal', 'look', 'no', 'hire', 'hang', 'date', 'shop', 'life', 'buyhome', 'buycar', 'sellcar', 'drive', 'famev', 'gece', 'bagis', 'rel', 'gar', 'cls', 'wb', 'col', 'crew', 'buynew', 'buyused', 'eks', 'bakim', 'buyw', 'sellw', 'gez', 'buybiz', 'post', 'sonra', 'spend', 'repok'], keep = keepers.includes(a) ? ($.querySelector('.scr') || {}).scrollTop : 0;
+  const keepers = ['set', 'offer', 'tab', 'drink', 'buypack', 'buyboot', 'buy90', 'buyitem', 'heal', 'look', 'no', 'hire', 'hang', 'date', 'shop', 'life', 'buyhome', 'buycar', 'sellcar', 'drive', 'famev', 'gece', 'bagis', 'rel', 'gar', 'cls', 'wb', 'col', 'crew', 'buynew', 'buyused', 'eks', 'bakim', 'buyw', 'sellw', 'gez', 'buybiz', 'post', 'sonra', 'spend', 'repok', 'sesmod'], keep = keepers.includes(a) ? ($.querySelector('.scr') || {}).scrollTop : 0;
   render(); if (keep) $.querySelector('.scr').scrollTop = keep;
 });
 window.__app = { get S() { return S; }, set S(x) { S = x; }, render, go(v) { view = v; render(); }, CLUBS, isDerby, worldRank, mvalue };

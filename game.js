@@ -82,9 +82,12 @@ const perk = { after: false, d90: false };   // özel krampon: havada falso, dok
 // ---------- ses ----------
 const SFX = (() => {
   let ac = null, out, nb, crowd; const clip = {};
+  // Ses modu: 'karis' = video/müzikle birlikte çalar (varsayılan, telefonun sessiz tuşuna uyar), 'oncelik' = oyun sesi diğer sesleri durdurur, 'kapali' = ses yok
+  let mode = 'karis'; try { mode = localStorage.getItem('onbir_ses') || 'karis'; } catch (e) { }
   function play(k, vol) { if (!ac || !clip[k]) return false; const src = ac.createBufferSource(), g2 = ac.createGain(); src.buffer = clip[k]; g2.gain.value = vol || 1; src.connect(g2); g2.connect(out); src.start(); return true; }
   function init() {
-    if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+    if (mode === 'kapali') return;
+    if (ac) { if (ac.state === 'suspended' && !document.hidden) ac.resume(); return; }
     try {
       session(); ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running' && ac.resume) ac.resume(); out = ac.createGain(); out.gain.value = 0.9; out.connect(ac.destination);
       nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = nb.getChannelData(0); let l = 0;
@@ -109,10 +112,15 @@ const SFX = (() => {
   let sil = null, silOk = '-';
   function wav(freq, dur, vol) { const sr = 22050, n = Math.round(sr * dur), b = new Uint8Array(44 + n * 2), v = new DataView(b.buffer), W4 = (o, t) => { for (let k = 0; k < 4; k++) b[o + k] = t.charCodeAt(k); }; W4(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); W4(8, 'WAVE'); W4(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); W4(36, 'data'); v.setUint32(40, n * 2, true);
     for (let k = 0; k < n; k++) v.setInt16(44 + k * 2, Math.round(32767 * vol * Math.sin(2 * Math.PI * freq * k / sr) * Math.min(1, k / 200, (n - k) / 200)), true); let bin = ''; for (let k = 0; k < b.length; k++) bin += String.fromCharCode(b[k]); return 'data:audio/wav;base64,' + btoa(bin); }
-  function session() { try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) { } }
-  function unlock() { try { session(); if (!sil) { sil = new Audio(wav(440, 0.5, 0)); sil.loop = true; sil.setAttribute('playsinline', ''); sil.setAttribute('x-webkit-airplay', 'deny'); } if (sil.paused) { const p = sil.play(); if (p && p.then) p.then(() => { silOk = 'çalıyor'; }, e => { silOk = 'reddedildi (' + (e && e.name) + ')'; }); } if (ac && ac.state !== 'running') ac.resume(); } catch (e) { } }
+  function session() { try { const t = mode === 'oncelik' ? 'playback' : 'ambient'; if (navigator.audioSession && navigator.audioSession.type !== t) navigator.audioSession.type = t; } catch (e) { } }
+  function dropSil() { if (sil) { try { sil.pause(); sil.removeAttribute('src'); sil.load(); } catch (e) { } sil = null; silOk = 'kapalı'; } }
+  function setMode(m) { mode = m; try { localStorage.setItem('onbir_ses', m); } catch (e) { } session(); if (m !== 'oncelik') dropSil();
+    if (m === 'kapali') { if (ac) ac.suspend(); } else { init(); if (ac && ac.state !== 'running') ac.resume(); unlock(); } }
+  // Uygulama arka plana geçince (YouTube'a, müziğe geçtiğinde) oyun tamamen susar
+  document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) { ac.suspend(); if (sil) sil.pause(); } else if (mode !== 'kapali') { ac.resume(); } });
+  function unlock() { try { if (mode === 'kapali') return; session(); if (mode !== 'oncelik') { if (ac && ac.state !== 'running' && !document.hidden) ac.resume(); return; } if (!sil) { sil = new Audio(wav(440, 0.5, 0)); sil.loop = true; sil.setAttribute('playsinline', ''); sil.setAttribute('x-webkit-airplay', 'deny'); } if (sil.paused) { const p = sil.play(); if (p && p.then) p.then(() => { silOk = 'çalıyor'; }, e => { silOk = 'reddedildi (' + (e && e.name) + ')'; }); } if (ac && ac.state !== 'running') ac.resume(); } catch (e) { } }
   // ses testi: hem oyun ses motorundan hem düz ses öğesinden bip verir, durumu yazıyla döndürür
-  function test(done) { init(); unlock(); let html = 'bekliyor'; try { tone(880, 880, 0.35, 0.5); tone(660, 660, 0.35, 0.4); } catch (e) { }
+  function test(done) { if (mode === 'kapali') setMode('karis'); init(); unlock(); let html = 'bekliyor'; try { tone(880, 880, 0.35, 0.5); tone(660, 660, 0.35, 0.4); } catch (e) { }
     try { const a = new Audio(wav(520, 0.4, 0.6)); a.setAttribute('playsinline', ''); const p = a.play(); if (p && p.then) p.then(() => { html = 'çaldı'; }, e => { html = 'reddedildi (' + (e && e.name) + ')'; }); else html = 'çaldı?'; } catch (e) { html = 'hata (' + e.name + ')'; }
     const rep = () => `Ses motoru: ${ac ? ac.state : 'kurulamadı'} · Ses öğesi: ${html} · Sessiz-mod çözümü: ${silOk} · Oturum: ${navigator.audioSession ? navigator.audioSession.type : 'desteklenmiyor'}`;
     setTimeout(() => done && done(rep()), 700); return rep(); }
@@ -122,7 +130,7 @@ const SFX = (() => {
   function noise(freq, q, dur, peak, type, a) { if (!ac) return; const t = ac.currentTime, src = ac.createBufferSource(), f = ac.createBiquadFilter(), gn = ac.createGain(); src.buffer = nb; src.loop = true; f.type = type || 'bandpass'; f.frequency.value = freq; f.Q.value = q; env(gn, t, a || 0.01, peak, dur); src.connect(f); f.connect(gn); gn.connect(out); src.start(t, Math.random()); src.stop(t + dur + 0.05); }
   window.__sfxTest = test;
   return {
-    init,
+    init, setMode, get mode() { return mode; }, get state() { return ac ? ac.state : 'yok'; },
     kick(p) { tone(150 + 60 * p, 45, 0.16, 0.5 + 0.4 * p); noise(1800, 0.7, 0.06, 0.25 + 0.3 * p); },
     touch() { tone(120, 60, 0.08, 0.25); },
     tick() { tone(900, 700, 0.04, 0.08, 'square'); },
