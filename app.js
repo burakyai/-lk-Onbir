@@ -408,7 +408,7 @@ const V = {
     const hero = (img, ust, ad, alt) => `<div class="card col" style="align-items:center;gap:6px;padding:16px 14px;background:radial-gradient(120% 90% at 50% 0%,#232a1a 0%,var(--card) 70%)">${ic(img, 168)}<div class="mic">${ust}</div><b style="font-size:20px">${ad}</b><small style="color:var(--dim);text-align:center">${alt}</small></div>`;
     let body = '';
     if (lifeTab === 'ben') body = `<div class="card col"><div class="row">${icb('berber', 48)}<div><b>Görünüm</b><br><small style="color:var(--dim)">Maçta ve antrenmanda oyuncun böyle görünür</small></div><div class="sp"></div><button class="btn ghost sm" data-a="no" data-v="-1">−</button><b style="min-width:38px;text-align:center;color:var(--acc)">#${S.p.no}</b><button class="btn ghost sm" data-a="no" data-v="1">+</button></div>
-        <div class="mic">Ten</div><div class="chips">${sw('ten', TEN)}</div><div class="mic">Saç</div><div class="chips">${sw('sac', SAC)}</div></div>
+        <div class="mic">Saç</div><div class="chips">${sw('sac', SAC)}</div></div>
       ${act('hoca', 'Hoca', 'Ekstra idmana kal · enerji −10')}${act('takim', 'Takım', `Takım yemeği · enerji −10, ${TL(200)}`)}${act('taraftar', 'Taraftar', 'İmza günü · enerji −10')}
       <div class="card col"><div class="row">${icb('bagis', 48)}<div><b>Hayır işleri</b><br><small style="color:var(--dim)">Haftada bir bağış · taraftar +6</small></div></div><button class="btn ghost sm" style="width:100%" data-a="bagis">Bağış yap · ${TL(5000)}</button></div>`;
     else if (lifeTab === 'ev') { const h = HOMES[S.home];
