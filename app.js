@@ -1024,6 +1024,50 @@ function masaView() { const M = S.masa; if (!M) return V.hub(); const C = CLUBS[
   else h += `<button class="btn" data-a="mson">${club().ad}'da devam</button>`;
   return h + '</div>'; }
 
+// ---------- ÇEVRİMDIŞI OYUN ve KAYIT TAŞIMA ----------
+// Oyun internet sitesinden (Ana Ekran simgesiyle) açıldığında bütün dosyalar telefona iner; sonra internetsiz açılır.
+// Claude içindeki önizleme servis çalışanına izin vermez; orada nasıl yapılacağı yazılır ve kayıt kodla taşınır.
+const OFFURL = 'https://burakyai.github.io/-lk-Onbir/';
+const OFF = { st: 'bak', i: 0, n: 0, m: '' };
+const inFrame = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = !!(window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+function offDraw() { const el = document.getElementById('offc'); if (el) el.outerHTML = offCard(); }
+function offInit() {
+  if (inFrame || !('serviceWorker' in navigator) || !window.isSecureContext) { OFF.st = 'yok'; return; }
+  try {
+    navigator.serviceWorker.addEventListener('message', e => { const d = e.data || {};
+      if (d.t === 'p') { OFF.st = d.i >= d.n ? 'hazir' : 'iner'; OFF.i = d.i; OFF.n = d.n; }
+      else if (d.t === 'ok') { OFF.st = 'hazir'; OFF.n = d.n; }
+      else if (d.t === 'err') { OFF.st = 'hata'; OFF.m = d.m; }
+      offDraw(); });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(() => navigator.serviceWorker.ready).then(r => { if (r.active) r.active.postMessage({ t: 'durum' }); })
+      .catch(e => { OFF.st = 'yok'; offDraw(); });
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  } catch (e) { OFF.st = 'yok'; }
+}
+function offCard() { let b = '';
+  if (OFF.st === 'yok') b = inFrame
+    ? `<small style="color:var(--dim)">Claude içindeki önizleme internetsiz çalışamaz. Uçakta oynamak için oyunu Safari'de şu adresten aç: <b style="color:var(--txt);user-select:all">${OFFURL}</b>, Paylaş → Ana Ekrana Ekle, sonra simgeden bir kez açıp indirmenin bitmesini bekle. Kariyerini aşağıdaki "Kaydını taşı" ile götür.</small><a class="btn sm ghost" style="text-decoration:none;display:flex;align-items:center;justify-content:center" href="${OFFURL}" target="_blank" rel="noopener">Oyunun sitesini aç</a>`
+    : `<small style="color:var(--dim)">Bu tarayıcı internetsiz oyunu desteklemiyor.</small>`;
+  else if (OFF.st === 'bak') b = `<small style="color:var(--dim)">Telefondaki kopya kontrol ediliyor…</small>`;
+  else if (OFF.st === 'iner') { const k = OFF.n ? Math.round(OFF.i / OFF.n * 100) : 0; b = `<b>Oyun telefona iniyor · %${k}</b>${bar(k, true)}<small style="color:var(--dim)">${OFF.i}/${OFF.n} dosya. İnternet varken bu ekranda bekle.</small>`; }
+  else if (OFF.st === 'hazir') b = `<b style="color:var(--acct)">✓ İnternetsiz oynamaya hazır</b><small style="color:var(--dim)">Bütün görseller, sesler ve oyun telefonda (${OFF.n || ''} dosya). Uçak modunda da simgeden açılır.${isIOS && !standalone ? ' <b style="color:var(--txt)">Önemli:</b> iPhone\'da Ana Ekran simgesi ayrı bir kopya tutar. Paylaş → Ana Ekrana Ekle, sonra simgeden açıp burada "hazır" yazısını bir kez daha gör.' : ''}</small>`;
+  else if (OFF.st === 'hata') b = `<b style="color:var(--red)">İndirme yarım kaldı</b><small style="color:var(--dim)">${esc(OFF.m)} inemedi. İnternete bağlıyken yeniden dene.</small><button class="btn sm" data-a="offretry">Yeniden dene</button>`;
+  return `<div class="card col" id="offc" style="gap:8px;padding:12px"><div class="mic">İnternetsiz oyna</div>${b}</div>`; }
+// Kayıt kodu: bu cihazdaki bütün İlk Onbir kayıtları (5 kariyer yuvası, rekor, tema) tek satırda
+const KAYITK = () => { const o = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('onbir_')) o[k] = localStorage.getItem(k); } } catch (e) { /* yok */ } return o; };
+const kayitKod = () => 'ONBIR1:' + btoa(unescape(encodeURIComponent(JSON.stringify(KAYITK()))));
+function kayitCoz(t) { t = String(t || '').trim().replace(/\s+/g, ''); if (!t.startsWith('ONBIR1:')) return null; try { const o = JSON.parse(decodeURIComponent(escape(atob(t.slice(7))))); return o && typeof o === 'object' && Object.keys(o).every(k => k.startsWith('onbir_') && typeof o[k] === 'string') ? o : null; } catch (e) { return null; } }
+const KT = { ac: '', kod: '', yeni: null };
+function kayitCard() { const n = Object.keys(KAYITK()).filter(k => k.startsWith('onbir_save')).length;
+  let b = `<small style="color:var(--dim)">Kariyerini başka bir yere (oyunun sitesine ya da Ana Ekran simgesine) götürmek için kodu kopyala, orada yapıştır. Bu cihazda ${n} kariyer kaydı var.</small>
+    <div class="row" style="gap:8px"><button class="btn sm" style="flex:1" data-a="kkop" ${n ? '' : 'disabled'}>Kaydı kopyala</button><button class="btn sm ghost" style="flex:1" data-a="kyap">Kayıt yapıştır</button></div>`;
+  if (KT.ac === 'kop') b += `<small style="color:var(--dim)">${KT.ok ? 'Kopyalandı. ' : 'Otomatik kopyalanamadı, kutudaki kodu tümüyle seçip kopyala. '}Kod ${Math.round(KT.kod.length / 1024)} KB.</small><textarea id="kkod" readonly rows="3" style="width:100%;font-size:11px;border-radius:12px;padding:8px;background:var(--card2);color:var(--txt);border:1px solid var(--line)">${esc(KT.kod)}</textarea>`;
+  if (KT.ac === 'yap') b += KT.yeni ? `<b style="color:var(--red)">Bu cihazdaki kayıtların yerine geçecek.</b><small style="color:var(--dim)">Koddaki ${Object.keys(KT.yeni).filter(k => k.startsWith('onbir_save')).length} kariyer kaydı yüklenecek.</small><div class="row" style="gap:8px"><button class="btn sm ghost" style="flex:1" data-a="kvaz">Vazgeç</button><button class="btn sm" style="flex:1" data-a="kyukle">Evet, yükle</button></div>`
+    : `<textarea id="kgir" rows="3" placeholder="ONBIR1: ile başlayan kodu buraya yapıştır" style="width:100%;font-size:16px;border-radius:12px;padding:8px;background:var(--card2);color:var(--txt);border:1px solid var(--line)"></textarea><button class="btn sm" data-a="kkontrol">Kodu kontrol et</button>`;
+  return `<div class="card col" id="kayc" style="gap:8px;padding:12px"><div class="mic">Kaydını taşı</div>${b}</div>`; }
+
 // ---------- ekranlar ----------
 const head = (t, mic, i) => `<div class="row"><button class="btn ghost sm" data-a="go" data-v="hub">Geri</button><div class="sp"></div><span class="mic">${mic || ''}</span></div><div class="row">${i ? ic(i, 40) : ''}<h1>${t}</h1></div>`;
 const wallet = () => `<div class="row"><div class="card row" style="flex:1;padding:10px 12px">${ic('para', 34)}<div><div class="mic">Para</div><b style="font-size:18px">${NUM(S.money)}</b></div></div><div class="card row" style="flex:1;padding:10px 12px">${ic('enerji', 34)}<div><div class="mic">Enerji</div><b style="font-size:18px">%${S.energy}</b></div></div></div>`;
@@ -1035,7 +1079,7 @@ const V = {
       <div class="col"><div class="mic">Kariyerler · ${SLOTS} kayıt yuvası</div>${Array.from({ length: SLOTS }, (_, i) => { const j = raw(i); if (!j || !j.p) return `<div class="card row" data-a="new" data-v="${i}" style="padding:12px 14px;border:1px dashed var(--line)">${icb('formano', 44)}<div style="flex:1"><b>Boş yuva ${i + 1}</b><br><small style="color:var(--dim)">Yeni kariyer başlat</small></div><b style="color:var(--acct);font-size:22px">+</b></div>`;
         const c = CM2(j); return `<div class="card row" style="padding:12px 14px;${i === slot ? 'outline:1.5px solid var(--acco)' : ''}"><div class="row" data-a="slot" data-v="${i}" style="flex:1;min-width:0">${c ? badge(c, 44) : icb('formano', 44)}<div style="min-width:0"><b>${esc(j.p.ad)} ${esc(j.p.soyad)}</b><br><small style="color:var(--dim)">${j.done ? 'Emekli' : (c ? c.ad : '') + ' · ' + j.age + ' yaş'} · ${j.year}. sezon</small></div></div><button class="btn ghost sm" data-a="delslot" data-v="${i}" style="padding:0 12px;${delAsk === i ? 'color:var(--red)' : ''}">${delAsk === i ? 'Emin misin?' : 'Sil'}</button></div>`; }).join('')}
       ${(() => { const b = rekor(); return b ? `<div class="card row" style="padding:10px 14px">${ic('stat', 30)}<div style="flex:1"><div class="mic">Kariyer rekoru</div><b>${NUM(b.p)} puan</b></div><small style="color:var(--dim)">${esc(b.ad)} · ${b.s} sezon</small></div>` : ''; })()}
-      <button class="btn ghost" data-a="quick">Hızlı maç</button>${sesCard()}${temaCard()}<p id="sesr" style="font-size:12px;text-align:center;min-height:30px"></p></div>
+      <button class="btn ghost" data-a="quick">Hızlı maç</button>${sesCard()}${temaCard()}${offCard()}${kayitCard()}<p id="sesr" style="font-size:12px;text-align:center;min-height:30px"></p></div>
       <p style="text-align:center;font-size:11px">Erken sürüm · ${window.__V || ""}</p></div>`;
   },
   create() {
@@ -1576,6 +1620,12 @@ $.addEventListener('click', e => {
   else if (a === 'mimza') { const im = mImza(); save(); view = 'hub'; toast(`${club().ad}'a transfer oldun${im ? ' · imza parası ' + NUM(im) : ''}`); }
   else if (a === 'mkalk') { const M = S.masa; M.yok = true; M.msg = `Masadan kalktın. ${CLUBS[M.c].ad} başka bir oyuncuya yöneldi.`; S.rel.taraftar = clamp(S.rel.taraftar + 2, 0, 100); save(); }
   else if (a === 'mson') { S.masa = null; save(); view = 'hub'; }
+  else if (a === 'offretry') { OFF.st = 'iner'; navigator.serviceWorker.ready.then(r => r.active && r.active.postMessage({ t: 'indir' })); }
+  else if (a === 'kkop') { KT.ac = 'kop'; KT.kod = kayitKod(); KT.ok = false; try { navigator.clipboard.writeText(KT.kod).then(() => { KT.ok = true; toast('Kayıt kodu kopyalandı'); const el = document.getElementById('kayc'); if (el) el.outerHTML = kayitCard(); }).catch(() => {}); } catch (e) { /* elle kopyalanır */ } }
+  else if (a === 'kyap') { KT.ac = KT.ac === 'yap' ? '' : 'yap'; KT.yeni = null; }
+  else if (a === 'kkontrol') { const el = document.getElementById('kgir'), o = kayitCoz(el && el.value); if (!o) { toast('Kod geçersiz ya da eksik kopyalanmış'); return; } KT.yeni = o; }
+  else if (a === 'kvaz') { KT.yeni = null; KT.ac = ''; }
+  else if (a === 'kyukle') { const o = KT.yeni; if (!o) return; try { Object.keys(KAYITK()).forEach(k => localStorage.removeItem(k)); for (const k in o) localStorage.setItem(k, o[k]); } catch (e) { toast('Kayıt yazılamadı: telefonda yer kalmamış olabilir'); return; } toast('Kayıt yüklendi'); setTimeout(() => location.reload(), 600); return; }
   else if (a === 'tema') { temaSet(v); }
   else if (a === 'rpbak') { view = 'hayat'; lifeTab = 'sosyal'; }
   else if (a === 'rpdevam') { view = 'rpt'; }
@@ -1706,9 +1756,10 @@ $.addEventListener('click', e => {
   else if (a === 'look') { S.p[t.dataset.k] = +v; save(); }
   else if (a === 'no') { S.p.no = clamp(S.p.no + +v, 1, 99); save(); }
   else if (a === 'heal') { const f = 1500 * TIERX[S.tier]; if (S.money < f) { toast('Paran yetmiyor'); return; } S.money -= f; S.inj = Math.max(0, S.inj - 1); save(); toast(S.inj ? `Tedavi oldun · ${S.inj} hafta kaldı` : 'Tedavi oldun · sahaya dönebilirsin'); }
-  const keepers = ['mz', 'mset', 'twu', 'twt', 'twadd', 'twdel', 'twask', 'tema', 'rpred', 'set', 'offer', 'tab', 'drink', 'buypack', 'buyboot', 'buy90', 'buyitem', 'heal', 'look', 'no', 'hire', 'hang', 'date', 'shop', 'life', 'buyhome', 'buycar', 'sellcar', 'drive', 'famev', 'gece', 'bagis', 'rel', 'gar', 'cls', 'wb', 'col', 'crew', 'buynew', 'buyused', 'eks', 'bakim', 'buyw', 'sellw', 'gez', 'buybiz', 'post', 'sonra', 'spend', 'repok', 'sesmod', 'efor', 'yon', 'bootfix', 'homefix', 'buytop', 'cz', 'czo', 'czbet', 'stake', 'par', 'kimlik', 'rsel', 'rnum', 'rspin', 'slotc', 'bj', 'asel', 'atkos', 'ahir', 'atal', 'atrun', 'atup', 'atsat', 'leg', 'kupon'], keep = keepers.includes(a) ? ($.querySelector('.scr') || {}).scrollTop : 0;
+  const keepers = ['offretry', 'kkop', 'kyap', 'kkontrol', 'kvaz', 'mz', 'mset', 'twu', 'twt', 'twadd', 'twdel', 'twask', 'tema', 'rpred', 'set', 'offer', 'tab', 'drink', 'buypack', 'buyboot', 'buy90', 'buyitem', 'heal', 'look', 'no', 'hire', 'hang', 'date', 'shop', 'life', 'buyhome', 'buycar', 'sellcar', 'drive', 'famev', 'gece', 'bagis', 'rel', 'gar', 'cls', 'wb', 'col', 'crew', 'buynew', 'buyused', 'eks', 'bakim', 'buyw', 'sellw', 'gez', 'buybiz', 'post', 'sonra', 'spend', 'repok', 'sesmod', 'efor', 'yon', 'bootfix', 'homefix', 'buytop', 'cz', 'czo', 'czbet', 'stake', 'par', 'kimlik', 'rsel', 'rnum', 'rspin', 'slotc', 'bj', 'asel', 'atkos', 'ahir', 'atal', 'atrun', 'atup', 'atsat', 'leg', 'kupon'], keep = keepers.includes(a) ? ($.querySelector('.scr') || {}).scrollTop : 0;
   render(); if (keep) $.querySelector('.scr').scrollTop = keep; if (view === 'rpt' && a === 'rpcev') { const sc = $.querySelector('.scr'); if (sc) { const ld = sc.querySelector('.col:last-child') ; sc.scrollTop = sc.scrollHeight; } }
 });
-window.__app = { masaAc, mSun, mCost, mImza, twFak, twMe, KON, twP, twAsk, twDue, twEv, twPrefer, twOpen, TW, rpTick, rpBasla, rpCevap, RQ, RPTT, temaSet, get S() { return S; }, set S(x) { S = x; }, render, go(v) { view = v; render(); }, CLUBS, isDerby, worldRank, mvalue, get haf() { return haf; }, get cz() { return cz; }, get ev() { return ev; }, set ev(x) { ev = x; }, basinEv, pickEvent, rusvetEv, havaOf, fixture, ceza, wfx, kariyerPuani, DILEM, BOOTS, eff };
+window.__app = { OFF, offInit, kayitKod, kayitCoz, masaAc, mSun, mCost, mImza, twFak, twMe, KON, twP, twAsk, twDue, twEv, twPrefer, twOpen, TW, rpTick, rpBasla, rpCevap, RQ, RPTT, temaSet, get S() { return S; }, set S(x) { S = x; }, render, go(v) { view = v; render(); }, CLUBS, isDerby, worldRank, mvalue, get haf() { return haf; }, get cz() { return cz; }, get ev() { return ev; }, set ev(x) { ev = x; }, basinEv, pickEvent, rusvetEv, havaOf, fixture, ceza, wfx, kariyerPuani, DILEM, BOOTS, eff };
+try { offInit(); } catch (e) { /* servis çalışanı yok */ }
 render();
 })();
