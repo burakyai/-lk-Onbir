@@ -71,7 +71,7 @@ table{width:100%;border-collapse:collapse;font-size:13px} td,th{padding:9px 4px;
 /* Sürüm yükleyici: telefon eski dosyaları önbellekten göstermesin diye her açılışta version.txt taze okunur,
    oyun dosyaları o sürüm numarasıyla istenir. Yeni sürüm yayınlanınca numara değişir, eski önbellek kullanılmaz. */
 (function () {
-  var V = '12.15-2140';
+  var V = '12.15-2230';
   function load(v) { window.__V = v; var fs = ['game.js', 'app.js'], i = 0; (function next() { if (i >= fs.length) return; var e = document.createElement('script'); e.src = fs[i++] + '?v=' + encodeURIComponent(v); e.onload = next; document.body.appendChild(e); })(); }
   try { fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : V; }).then(function (t) { t = String(t).trim(); load(/^[\w.\-]{1,24}$/.test(t) ? t : V); }).catch(function () { load(V); }); } catch (e) { load(V); }
 })();

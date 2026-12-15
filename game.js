@@ -77,6 +77,18 @@ const T = { bg: '#0b0c0f', card: '#16181d', card2: '#1e2127', line: '#2a2e36', d
 const FONT = 'system-ui, -apple-system, "SF Pro Display", sans-serif';
 const NAMES = ['Emre', 'Kerem', 'Ozan', 'Tolga', 'Arda', 'Mert', 'Yiğit', 'Barış', 'Onur', 'Deniz'];
 const SKILL0 = { teknik: 0.5, guc: 0.5, hiz: 0.4, gorus: 0.5, duran: 0.5 }, skill = Object.assign({}, SKILL0);   // hepsi 0..1 = yetenek / 100
+// Yeteneklerin maçtaki etkisi tek yerde: Antrenman ekranı da aynı sayıları gösterir
+const SKFX = {
+  kos: h => 3.4 + 6.4 * h,          // topla koşu hızı (m/sn)
+  sut: g => 14 + 38 * g,            // tam güçte top hızı (m/sn)
+  sap: t => (1.15 - t) * 0.0633,    // nişan sapması: standart sapma (radyan)
+  falso: t => 0.35 + 2 * t,         // topun kenarına vurunca falso çarpanı
+  yardim: g => 0.3 + 0.65 * g,      // pas yardımı (0..1)
+  al: g => 0.8 + 1.4 * g,           // pası alma yarıçapı (m)
+  tol: g => 0.1 + 0.18 * g,         // nişanın arkadaşı "pas" sayma açısı
+  cizgi: g => clamp(0.15 + 0.85 * g, 0.15, 1)   // nişan alırken görünen yol
+};
+window.SKFX = SKFX;
 const perk = { after: false, d90: false };   // özel krampon: havada falso, doksana giden vuruş
 
 // ---------- ses ----------
@@ -375,15 +387,15 @@ function launch(u, v, miss) {
   m.dribble = a.p < DRIB;
   const elev = (m.dribble ? 0 : ((m.type === 'frikik' || m.type === 'korner') && !m.touches ? clamp(6 + 16 * v, 0, 22) : clamp(5 + 13 * v, 0, 18))) * Math.PI / 180;   // alt kenar bile uçurmasın
   const acc = (m.type === 'frikik' || m.type === 'korner') && !m.touches ? skill.duran : skill.teknik;
-  const ang = Math.atan2(a.uy, a.ux) + gauss() * (1.1 - acc) * 0.026 * (1 + m.pressure) * (1.7 - 0.7 * st.energy) + (miss ? gauss() * 0.45 : 0);
-  const sp = (4 + a.p * (14 + 27 * skill.guc)) * (1 - 0.22 * r2) * (m.dribble ? 0.6 : 1) * (miss ? 0.4 : 1);
+  const ang = Math.atan2(a.uy, a.ux) + gauss() * 3 * SKFX.sap(acc) * (1 + m.pressure) * (1.7 - 0.7 * st.energy) + (miss ? gauss() * 0.45 : 0);
+  const sp = (4 + a.p * (10 + 38 * skill.guc)) * (1 - 0.22 * r2) * (m.dribble ? 0.6 : 1) * (miss ? 0.4 : 1);
   let ang2 = ang, sp2 = sp; const pasT = !m.dribble && !miss && m.int && m.int.k === 'pas' ? m.int.p : null;
   if (pasT) {                                   // pas yardımı: top, arkadaşın koştuğu yere ve ulaşacağı hızda gider
     const tg = pasT.tg || pasT, dist0 = hyp(pasT.x - b.x, pasT.y - b.y), tt = dist0 / Math.max(10, sp), lx = pasT.x + clamp(tg.x - pasT.x, -1, 1) * 5.4 * tt * 0.6, ly = pasT.y + clamp(tg.y - pasT.y, -1, 1) * 5.4 * tt * 0.6;
-    const want = Math.atan2(ly - b.y, lx - b.x), dA = ((want - ang) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI, A = 0.55 + 0.4 * skill.gorus;
+    const want = Math.atan2(ly - b.y, lx - b.x), dA = ((want - ang) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI, A = SKFX.yardim(skill.gorus);
     ang2 = ang + dA * A; const dist = hyp(lx - b.x, ly - b.y); sp2 = clamp(sp, Math.sqrt(6.4 * dist) + 3, Math.max(14, dist * 0.9 + 8)); }
   b.vx = Math.cos(ang2) * sp2 * Math.cos(elev); b.vy = Math.sin(ang2) * sp2 * Math.cos(elev); b.vz = sp2 * Math.sin(elev);
-  b.spin = m.dribble || Math.abs(u) < 0.12 ? 0 : -Math.sign(u) * Math.pow((Math.min(1, Math.abs(u)) - 0.12) / 0.88, 0.7) * (0.65 + 1.6 * skill.teknik) * (pasT ? 0.5 : 1);   // ortadan uzaklaştıkça falso hızla artar
+  b.spin = m.dribble || Math.abs(u) < 0.12 ? 0 : -Math.sign(u) * Math.pow((Math.min(1, Math.abs(u)) - 0.12) / 0.88, 0.7) * SKFX.falso(acc) * (pasT ? 0.5 : 1);   // ortadan uzaklaştıkça falso hızla artar
   b.trail = [];
   m.byMe = true; m.atB = 1.3; m.atv = 0; inp.sx = inp.x; m.d90 = false;   // sağına vurursan sola, soluna vurursan sağa döner; ne kadar kenar o kadar falso
   m.shotT = 0; m.me.pose = 'kick'; m.me.poseT = m.dribble ? 0.12 : 0.35; m.t = 0; m.mateShot = null;
@@ -414,7 +426,7 @@ function netHold(b) {
 }
 function stepBall(m, dt) {
   const b = m.ball, vh = hyp(b.vx, b.vy);
-  if (vh > 0.01) { const c = 0.45 * b.spin * vh * (b.z > 0.05 ? 1 : 0.7), ax = -b.vy / vh * c, ay = b.vx / vh * c; b.vx += ax * dt; b.vy += ay * dt; }
+  if (vh > 0.01) { const c = 0.45 * b.spin * vh * (1 + vh / 60) * (b.z > 0.05 ? 1 : 0.7), ax = -b.vy / vh * c, ay = b.vx / vh * c; b.vx += ax * dt; b.vy += ay * dt; }
   if (b.z > 0.3 && !m.d90) { b.vx += st.wind.x * 0.17 * dt; b.vy += st.wind.y * 0.17 * dt; }
   if (b.z > 0.02 || b.vz > 0) { const k = Math.exp(-0.22 * dt); b.vx *= k; b.vy *= k; b.vz -= 9.8 * dt; }
   else { const yg = st.cfg.hava.yagis, k = Math.exp(-(yg === 'yagmur' ? 0.42 : yg === 'kar' ? 0.75 : 0.55) * dt); b.vx *= k; b.vy *= k; const v2 = hyp(b.vx, b.vy), dec = 3.2 * (yg === 'yagmur' ? 0.72 : yg === 'kar' ? 1.4 : 1) * dt; if (v2 > dec) { b.vx -= b.vx / v2 * dec; b.vy -= b.vy / v2 * dec; } else b.vx = b.vy = 0; b.spin *= Math.exp(-0.8 * dt); }
@@ -503,7 +515,7 @@ function updateFly(m, dt) {
       return fin('disari', b.z >= GH && off < GHALF ? 'Top üstten auta gitti' : 'Top yandan auta çıktı', 'me', m.toGoal ? -0.1 : -0.3);
     }
     if (b.x < -1 || b.x > PW + 1 || b.y > PL) return fin('disari', 'Top taca çıktı', 'me', -0.3);
-    for (const p of m.mates) if (!m.mateShot && hyp(b.x - p.x, b.y - p.y) < (1.1 + 0.8 * skill.gorus) && b.z < (m.type === 'korner' ? 2.6 : 1.7) && m.shotT > 0.25) return received(m, p);
+    for (const p of m.mates) if (!m.mateShot && hyp(b.x - p.x, b.y - p.y) < SKFX.al(skill.gorus) && b.z < (m.type === 'korner' ? 2.6 : 1.7) && m.shotT > 0.25) return received(m, p);
   }
   const k = m.gk;
   if (m.shotT > 0.2 && b.vy < -1 && b.y > k.y) { const tt = (b.y - k.y) / -b.vy, tx = clamp(b.x + b.vx * tt, GX - GHALF - 1, GX + GHALF + 1), mv = clamp(tx - k.x, -3 * dt, 3 * dt); if (Math.abs(k.moved + mv) < 1.4) { k.x += mv; k.moved += mv; } }
@@ -598,7 +610,7 @@ function liveTick(m, d, run) { liveInit(m); if (!run && !m.touched) return true;
 // Niyet: nişan bir arkadaşa bakıyorsa pas, kaleye bakıyorsa şut, ikisi de değilse boşluğa
 function intent(m, a) { if (!a || a.p < 0.12) return null; const b = m.ball, ang = Math.atan2(a.uy, a.ux); let best = null, ba = 1;
   for (const p of m.mates) { const dx = p.x - b.x, dy = p.y - b.y, d = hyp(dx, dy); if (d < 3 || d > 50) continue;
-    const da = Math.abs(((Math.atan2(dy, dx) - ang) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI), tol = 0.13 + 0.12 * skill.gorus + (d < 15 ? 0.08 : 0);
+    const da = Math.abs(((Math.atan2(dy, dx) - ang) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI), tol = SKFX.tol(skill.gorus) + (d < 15 ? 0.08 : 0);
     if (da < tol && da < ba) { ba = da; best = p; } }
   let goal = false; if (a.uy < -0.05) { const t = -b.y / a.uy, gx = b.x + a.ux * t; goal = Math.abs(gx - GX) < GHALF + 1.5 && b.y < 42; }
   if (best && goal && b.y < 26 && ba > 0.07) best = null;
@@ -619,7 +631,7 @@ function updateAim(m, dt, slow) {
   if (run) {                                  // parmağın olduğu yere topla koş; bırakınca sahne durur
     const ux = m.joy.x / jm, uy = m.joy.y / jm, tx = clamp(m.me.x + ux * 3, 1.5, PW - 1.5), ty = clamp(m.me.y + uy * 3, 2.5, PL - 2);
     let nr = 99; for (const e of m.defs) nr = Math.min(nr, hyp(e.x - m.me.x, e.y - m.me.y));
-    moveTo(m.me, tx, ty, (4.2 + 4.4 * skill.hiz) * (0.45 + 0.55 * Math.min(1, jm)) * (nr < 3 ? 0.86 : 1), d); m.ball.x = m.me.x + ux * 0.7; m.ball.y = m.me.y + uy * 0.7; m.ran = true; m.origin = { x: m.ball.x, y: m.ball.y };
+    moveTo(m.me, tx, ty, SKFX.kos(skill.hiz) * (0.45 + 0.55 * Math.min(1, jm)) * (nr < 3 ? 0.86 : 1), d); m.ball.x = m.me.x + ux * 0.7; m.ball.y = m.me.y + uy * 0.7; m.ran = true; m.origin = { x: m.ball.x, y: m.ball.y };
     st.camX += (clamp(m.me.x * 0.55 + GX * 0.45, W / S / 2 - 2, PW - W / S / 2 + 2) - st.camX) * Math.min(1, d * 3);
     if (m.gates) { const gt = m.gates[m.gi]; if (gt && hyp(gt.x - m.me.x, gt.y - m.me.y) < m.gateR) { m.gi++; SFX.tick(); if (m.gi >= m.gates.length) { m.joy = null; inp.run = false; finish('parkur', 'Parkuru tamamladın', 'me', 0); return; } } }
     if (m.drib && !m.drib.ok && m.me.y < m.drib.line) { m.drib.ok = true; st.stats.drib = (st.stats.drib || 0) + 1; st.rating = clamp(st.rating + 0.5, 1, 10); label('Çalımladın!', W / 2, H / 2 - 60, true); say('Sen dört rakibi geride bıraktın!', 'me'); SFX.ooh(); }
@@ -779,6 +791,11 @@ function drawAim(m) {
   const n = Math.max(1, Math.floor((len - 16) / 9));
   for (let i = 0; i < n; i++) { const sx = 6 + i * 9; g.beginPath(); g.rect(sx, -3.2, 6, 6.4); g.fill(); g.stroke(); }
   g.beginPath(); g.moveTo(len, 0); g.lineTo(len - 15, -9); g.lineTo(len - 15, 9); g.closePath(); g.fill(); g.stroke(); g.restore();
+  if (m.type !== 'kapma' && st.phase === 'aim' && a.p >= DRIB) {   // görüşün kadar ileriyi görürsün
+    const sp = 4 + a.p * (10 + 38 * skill.guc), el = 5 * Math.PI / 180, an = Math.atan2(a.uy, a.ux), s0 = { ball: { x: o.x, y: o.y, z: 0, vx: Math.cos(an) * sp * Math.cos(el), vy: Math.sin(an) * sp * Math.cos(el), vz: sp * Math.sin(el), spin: 0 }, d90: 1 };
+    const pts = []; let L = 0, px = o.x, py = o.y; for (let t = 0; t < 2.4 && s0.ball.y > -1; t += 1 / 30) { for (let k = 0; k < 4; k++) stepBall(s0, 1 / 120); L += hyp(s0.ball.x - px, s0.ball.y - py); px = s0.ball.x; py = s0.ball.y; pts.push([px, py, s0.ball.z, L]); if (hyp(s0.ball.vx, s0.ball.vy) < 1) break; }
+    const lim = (pts.length ? pts[pts.length - 1][3] : 0) * SKFX.cizgi(skill.gorus);
+    g.fillStyle = 'rgba(255,255,255,.75)'; let nx = 3; for (const q of pts) { if (q[3] > lim) break; if (q[3] >= nx) { nx += 2.2; g.beginPath(); g.arc(wx(q[0]), wy(q[1]) - q[2] * S * 0.6, 2.2, 0, 7); g.fill(); } } }
   const it = m.type !== 'kapma' && st.phase === 'aim' ? intent(m, a) : null;
   if (it && it.k === 'pas') { const px = wx(it.p.x), py = wy(it.p.y) - 14, kk = (Math.sin(performance.now() / 140) + 1) / 2; g.strokeStyle = T.acc; g.lineWidth = 3; g.beginPath(); g.arc(px, py, 15 + kk * 3, 0, 7); g.stroke(); g.setLineDash([5, 6]); g.lineWidth = 2; g.globalAlpha = 0.8; g.beginPath(); g.moveTo(x, y); g.lineTo(px, py + 10); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; }
   if (a.p >= 0.12) { const t = (it ? (it.k === 'pas' ? 'Pas · ' + it.p.name : it.k === 'sut' ? (a.p < 0.45 ? 'Plase şut' : 'Sert şut') : 'Boşluğa') : a.p < 0.6 ? 'Pas' : 'Sert Vuruş') + ' · güç %' + Math.round(a.p * 100); g.font = '700 12px system-ui'; const tw = g.measureText(t).width + 24; glass(10, H - 46, tw, 28, 14); g.textAlign = 'left'; g.fillStyle = a.p < DRIB ? T.txt : T.acc; g.fillText(t, 22, H - 27.5); }
