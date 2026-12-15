@@ -360,6 +360,16 @@ function headLaunch(m, u, q) {
   b.vx = Math.cos(ang) * sp; b.vy = Math.sin(ang) * sp; b.vz = 0.5; b.z = 1.9; b.spin = 0; b.trail = []; m.origin = { x: b.x, y: b.y };
   m.shotT = 0; m.me.pose = 'header'; m.me.poseT = 0.4; m.dribble = false; m.mateShot = null; m.toGoal = b.vy < 0; m.act = 'Kafa'; m.aimFrom = null; m.t = 0; SFX.kick(0.5); SFX.swell(0.13); st.phase = 'fly';
 }
+// Topun kale çizgisini nerede geçeceğini fizikle hesaplar (rüzgârsız, Doksan için)
+function crossAt(b0, vx, vy, vz) { const s = { ball: { x: b0.x, y: b0.y, z: b0.z, vx: vx ?? b0.vx, vy: vy ?? b0.vy, vz: vz ?? b0.vz, spin: b0.spin }, d90: 1 }; let t = 0;
+  while (s.ball.y > 0 && t < 4) { stepBall(s, 1 / 120); t += 1 / 120; } return { x: s.ball.x, z: s.ball.z, t }; }
+// Falsoyu bozmadan, topun (tx, tz) noktasından geçmesi için çıkış açısını ve yüksekliğini bulur
+function aimSolve(b, vh, tx, tz) { let a, t0 = hyp(tx - b.x, b.y) / vh, vz = (tz + 4.9 * t0 * t0) / t0;
+  a = Math.atan2(-b.y, tx - b.x);
+  for (let it = 0; it < 12; it++) { const vx = Math.cos(a) * vh, vy = Math.sin(a) * vh, c = crossAt(b, vx, vy, vz), ex = tx - c.x, ez = tz - c.z;
+    if (Math.abs(ex) < 0.08 && Math.abs(ez) < 0.08) return { vx, vy, vz };
+    a += ex / Math.max(4, hyp(tx - b.x, b.y)) * 0.95; vz += ez / Math.max(0.25, c.t) * 0.9; }
+  return null; }
 function launch(u, v, miss) {
   const m = st.m, a = m.aim, b = m.ball, r2 = Math.min(1, u * u + v * v);
   m.dribble = a.p < DRIB;
@@ -373,14 +383,18 @@ function launch(u, v, miss) {
     const want = Math.atan2(ly - b.y, lx - b.x), dA = ((want - ang) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI, A = 0.55 + 0.4 * skill.gorus;
     ang2 = ang + dA * A; const dist = hyp(lx - b.x, ly - b.y); sp2 = clamp(sp, Math.sqrt(6.4 * dist) + 3, Math.max(14, dist * 0.9 + 8)); }
   b.vx = Math.cos(ang2) * sp2 * Math.cos(elev); b.vy = Math.sin(ang2) * sp2 * Math.cos(elev); b.vz = sp2 * Math.sin(elev);
-  b.spin = m.dribble || Math.abs(u) < 0.12 ? 0 : -Math.sign(u) * Math.pow((Math.min(1, Math.abs(u)) - 0.12) / 0.88, 0.7) * (0.65 + 1.6 * skill.teknik) * (pasT ? 0.5 : 1);   // ortadan uzaklaştıkça falso hızla artar b.trail = [];
+  b.spin = m.dribble || Math.abs(u) < 0.12 ? 0 : -Math.sign(u) * Math.pow((Math.min(1, Math.abs(u)) - 0.12) / 0.88, 0.7) * (0.65 + 1.6 * skill.teknik) * (pasT ? 0.5 : 1);   // ortadan uzaklaştıkça falso hızla artar
+  b.trail = [];
   m.byMe = true; m.atB = 1.3; m.atv = 0; inp.sx = inp.x; m.d90 = false;   // sağına vurursan sola, soluna vurursan sağa döner; ne kadar kenar o kadar falso
   m.shotT = 0; m.me.pose = 'kick'; m.me.poseT = m.dribble ? 0.12 : 0.35; m.t = 0; m.mateShot = null;
   m.toGoal = !pasT && !m.dribble && b.vy < 0 && Math.abs(b.x + b.vx * (b.y / -b.vy) - GX) < GHALF + 8 && sp > 13 && b.y < 38;
   m.act = m.dribble ? 'Top Sürme' : m.toGoal ? (b.y > 24 ? 'Uzun Şut' : m.type === 'frikik' ? 'Duran Top' : 'Şut') : elev > 0.3 ? 'Havadan Pas' : 'Pas';
-  if (perk.d90 && !miss && m.toGoal && !pasT && !st.drill) {      // Doksan: top kaleyi bulacaksa üst köşeye gider
-    const px = b.x + b.vx * (b.y / -b.vy), side = Math.abs(px - GX) > 0.6 ? Math.sign(px - GX) : (u > 0 ? -1 : 1), weak = Math.random() < 0.08, tx = GX + side * (GHALF - (weak ? 2.2 : 0.65)), tz = weak ? 1.7 : GH - 0.55, D = hyp(tx - b.x, b.y), vh = Math.max(24, sp * Math.cos(elev)), t = -Math.log(1 - Math.min(0.9, D * 0.22 / vh)) / 0.22;
-    b.vx = (tx - b.x) / D * vh; b.vy = -b.y / D * vh; b.vz = (tz + 4.9 * t * t) / t; b.spin = 0; m.d90 = weak ? 2 : 1; label('DOKSAN!', W / 2, H / 2 - 70);
+  if (perk.d90 && !miss && m.toGoal && !pasT && !st.drill) {      // Doksan: top kaleyi bulacaksa üst köşeye gider; verdiğin falso korunur, top dönerek köşeye girer
+    const c0 = crossAt(b), side = Math.abs(c0.x - GX) > 0.6 ? Math.sign(c0.x - GX) : (u > 0 ? -1 : 1), weak = Math.random() < 0.08, tx = GX + side * (GHALF - (weak ? 2.2 : 0.65)), tz = weak ? 1.7 : GH - 0.55;
+    const vh = Math.max(24, sp * Math.cos(elev)), sol = aimSolve(b, vh, tx, tz);
+    if (sol) { b.vx = sol.vx; b.vy = sol.vy; b.vz = sol.vz; }
+    else { const D = hyp(tx - b.x, b.y), t = -Math.log(1 - Math.min(0.9, D * 0.22 / vh)) / 0.22; b.vx = (tx - b.x) / D * vh; b.vy = -b.y / D * vh; b.vz = (tz + 4.9 * t * t) / t; b.spin = 0; }
+    m.d90 = weak ? 2 : 1; label(Math.abs(b.spin) > 0.3 ? 'FALSOLU DOKSAN!' : 'DOKSAN!', W / 2, H / 2 - 70);
   }
   if (m.toGoal) m.act += ` · ${Math.round(hyp(b.vx, b.vy) * 3.6)} km/sa`;
   if (!m.dribble && Math.abs(b.spin) > 0.3) m.act += b.spin > 0 ? ' · sola falso' : ' · sağa falso';
