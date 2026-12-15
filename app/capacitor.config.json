@@ -1,0 +1,11 @@
+{
+  "appId": "com.burakyoruk.ilkonbir",
+  "appName": "İlk Onbir",
+  "webDir": "www",
+  "backgroundColor": "#f2f4f7",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#f2f4f7",
+    "allowsLinkPreview": false
+  }
+}
