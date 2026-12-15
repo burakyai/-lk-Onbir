@@ -1088,6 +1088,52 @@ function kayitCard() { const n = Object.keys(KAYITK()).filter(k => k.startsWith(
 function skEtki(k) { const F = window.SKFX; if (!F) return ''; const x = eff(k) / 100, b = eff(k) !== S.skills[k] ? ` <span style="color:var(--acct)">(kramponla ${eff(k)})</span>` : '', n = (v, d) => v.toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
   return ({ hiz: `Topla koşu ${n(F.kos(x), 1)} m/sn · ikili mücadelede kaçış`, guc: `En sert şut ${Math.round(F.sut(x) * 3.6)} km/sa · kaleci zor yetişir`, teknik: `25 m'de sapma ±${n(25 * F.sap(x), 1)} m · falso ×${n(F.falso(x), 1)} · çalım`,
     gorus: `Pas yardımı %${Math.round(F.yardim(x) * 100)} · nişan yolu %${Math.round(F.cizgi(x) * 100)} görünür · top alma ${n(F.al(x), 1)} m`, duran: `Frikik ve kornerde sapma ±${n(22 * F.sap(x), 1)} m · falso ×${n(F.falso(x), 1)}` })[k] + b; }
+// ---------- MAÇI / SEZONU SİMÜLE ET (oyun parasıyla) ----------
+// Bir sezon 18 lig maçı (10 takım, çift devre); araya kupa, Avrupa ve milli maçlar girer.
+// Simülasyon maçı senin yerine oynar: sonuç yeteneğine, formuna, enerjine, kadrodaki yerine ve rakibin gücüne göre çıkar.
+// Elle oynadığın maç kadar iyi değildir: ortalama puan biraz düşüktür, öne çıkma fırsatı azdır.
+const SIMF = () => Math.max(300, Math.round(wage() * 0.35 / 50) * 50);
+const simKalan = () => Math.max(1, 19 - S.week);
+const SIMS = () => Math.round(SIMF() * simKalan() * 0.75 / 50) * 50;
+let simOzet = null;
+function simSonuc(f) {
+  const ovr = overall(), pos = { Forvet: 1, Kanat: 0.72, 'Orta saha': 0.45 }[S.p.mevki] || 0.7, D = f.diff || 1, en = S.energy / 100, play = benchNow(f) ? 0.5 : 1;
+  const pois = l => { let k = 0, p = Math.exp(-l), s = p; const u = Math.random(); while (u > s && k < 8) { k++; p *= l / k; s += p; } return k; };
+  const nz = () => (Math.random() + Math.random() + Math.random() - 1.5) / 0.5;
+  let mg = pois(0.75 * pos * Math.pow(ovr / 55, 1.5) / Math.sqrt(D) * play * (0.6 + 0.4 * en)), ma = pois(0.32 * Math.pow(ovr / 55, 1.3) / Math.sqrt(D) * play);
+  let a = pois(1.3 / D), b = pois(1.25 * D); a = Math.max(a, mg + ma); ma = Math.min(ma, a - mg);
+  const rt = clamp(Math.round((6.05 + (ovr - 45) / 60 + mg * 0.85 + ma * 0.45 + (a > b ? 0.3 : a < b ? -0.3 : 0) + nz() * 0.45) * 10) / 10, 3.5, 10);
+  return { score: [a, b], pens: null, rating: rt, stats: { firsat: mg + RI(0, 2), gol: mg, asist: ma, pas: ma + RI(1, 4) }, energy: clamp(en - 0.22 - (S.efor === 2 ? 0.06 : 0), 0.05, 1),
+    cards: { y: Math.random() < 0.08 ? 1 : 0, r: 0 }, inj: Math.random() < 0.012 ? RI(1, 3) : 0, off: '', sim: true }; }
+function simBir(f) { S.snap = snapNow(); halfObj = null; const r = simSonuc(f); (f.tip === 'lig' ? endMatch : endSpecial)(r); return r; }
+function simMac() { const fee = SIMF(); if (S.money < fee) { toast(`Simülasyon için ${TL(fee)} gerekiyor`); return; }
+  S.money -= fee; const f = fixture(), r = simBir(f); if (S.rep) { S.rep.sim = fee; S.rep.msg = `Simüle edildi (${TL(fee)}) · ${S.rep.msg}`; } save(); if (view === 'rapor') render(); }
+const KARAR = e => e && (e.tr != null || e.neg || e.sor || e.santaj || e.rus || e.twNo);
+function simSezon() { const fee = SIMS(), wk0 = simKalan(); if (S.money < fee) { toast(`Sezon simülasyonu için ${TL(fee)} gerekiyor`); return; }
+  const m0 = S.money; S.money -= fee; const y0 = S.year, o = { mac: 0, gol: 0, asist: 0, w: 0, d: 0, l: 0, rt: 0, sak: 0, dur: '' }; let n = 0;
+  while (S.year === y0 && !S.done && n++ < 45) {
+    const f = fixture();
+    if (S.inj > 0 || ((S.ban > 0 || S.kd > 0) && f.tip !== 'milli')) { o.sak++; skipMatch(); }
+    else { const r = simBir(f); o.mac++; o.gol += r.stats.gol; o.asist += r.stats.asist; o.rt += r.rating; if (r.score[0] > r.score[1]) o.w++; else if (r.score[0] < r.score[1]) o.l++; else o.d++; }
+    if (S.done || S.year !== y0) break;
+    if (KARAR(ev) || S.masa) { o.dur = S.masa ? 'Sözleşme masası seni bekliyor' : ev.tr != null ? 'Transfer teklifi geldi' : ev.neg ? 'Sözleşme görüşmesi var' : 'Etik Kurul ya da şüpheli bir teklif var'; break; }
+    ev = null; }
+  // kalan maçların parası geri döner
+  const kal = S.year === y0 ? simKalan() : 0, iade = kal > 0 ? Math.round(SIMF() * kal * 0.75 / 50) * 50 : 0; if (iade) S.money += iade;
+  const ms = S.rep && /Sezon bitti: (\d+)\. sıra/.exec(S.rep.msg || ''); simOzet = Object.assign(o, { fee, iade, y: y0, bitti: S.year !== y0, sira: S.year === y0 ? ranked().map(x => x.i).indexOf(S.club) + 1 : ms ? +ms[1] : null, net: S.money - m0 });
+  save(); view = S.done ? 'emekli' : 'simsonuc'; render(); }
+function simView() { const o = simOzet; if (!o) return V.hub(); const ort = o.mac ? (o.rt / o.mac).toFixed(1) : '–';
+  return `<div class="scr"><div class="mic">${o.y}. sezon · simülasyon</div><h1>${o.bitti ? 'Sezon bitti' : 'Simülasyon durdu'}</h1>
+    ${o.dur ? `<div class="card row" style="outline:1.5px solid var(--acco)">${ic('transfer', 40)}<div><b>${o.dur}</b><br><small style="color:var(--dim)">Kararını sen ver, sonra istersen kalan maçları yine simüle edersin. Oynanmayan ${simKalan()} maçın parası iade edildi: ${TL(o.iade)}.</small></div></div>` : ''}
+    <div class="card col" style="gap:2px">${[['Simüle edilen maç', o.mac], ['Galibiyet · beraberlik · mağlubiyet', `${o.w} · ${o.d} · ${o.l}`], ['Gol', o.gol], ['Asist', o.asist], ['Ortalama puan', ort], ...(o.sak ? [['Sakat ya da cezalı kaçırdığın', o.sak]] : []), ...(o.sira ? [[o.bitti ? 'Sezonu bitirdiğin sıra' : 'Ligdeki sıran', o.sira + '.']] : []), ['Simülasyon ücreti', TL(o.fee - o.iade)], ['Paranın değişimi', (o.net >= 0 ? '+' : '−') + NUM(Math.abs(o.net))]].map(([k, v]) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`).join('')}</div>
+    ${o.bitti && S.rep ? `<div class="card col"><div class="mic">Sezon sonu</div><small>${esc(S.rep.msg)}</small></div>` : ''}
+    ${S.gp > 0 ? `<div class="card row">${ic('artis', 36)}<div style="flex:1"><b>${S.gp} gelişim puanın bekliyor</b><br><small style="color:var(--dim)">Simülasyon yeteneğine puan dağıtmaz; Antrenman'dan harca.</small></div><button class="btn sm" data-a="go" data-v="yetenek">Harca</button></div>` : ''}
+    <button class="btn" data-a="simok">Devam</button></div>`; }
+function simKart(f) { const fee = SIMF(), sf = SIMS(), k = simKalan();
+  return `<div class="card col" style="gap:8px;padding:12px"><div class="row"><span class="mic" style="flex:1">Oynamadan geç</span><small style="color:var(--dim)">Sezonda 18 lig maçı + kupa, Avrupa, milli</small></div>
+    <div class="row" style="gap:8px"><button class="btn ghost sm" style="flex:1" data-a="simmac" ${S.money < fee ? 'disabled' : ''}>Maçı simüle et · ${TL(fee)}</button><button class="btn ghost sm" style="flex:1" data-a="simsez" ${S.money < sf ? 'disabled' : ''}>Sezonu simüle et · ${TL(sf)}</button></div>
+    <small style="color:var(--dim)">Simülasyonda sonuç yeteneğine, formuna, enerjine ve rakibe göre çıkar; elle oynadığın kadar parlamazsın. Sezon simülasyonu kalan ${k} lig haftasını %25 indirimle oynatır, transfer ya da sözleşme gibi bir karar gelirse durur ve oynanmayan maçların parasını iade eder.</small></div>`; }
+
 // ---------- ekranlar ----------
 const head = (t, mic, i) => `<div class="row"><button class="btn ghost sm" data-a="go" data-v="hub">Geri</button><div class="sp"></div><span class="mic">${mic || ''}</span></div><div class="row">${i ? ic(i, 40) : ''}<h1>${t}</h1></div>`;
 const wallet = () => `<div class="row"><div class="card row" style="flex:1;padding:10px 12px">${ic('para', 34)}<div><div class="mic">Para</div><b style="font-size:18px">${NUM(S.money)}</b></div></div><div class="card row" style="flex:1;padding:10px 12px">${ic('enerji', 34)}<div><div class="mic">Enerji</div><b style="font-size:18px">%${S.energy}</b></div></div></div>`;
@@ -1259,7 +1305,7 @@ const V = {
     const R = S.rep; if (!R) { view = 'hub'; return V.hub(); } const need0 = lvNeed(R.lvl0), need = lvNeed(R.lvl), up = R.lvl - R.lvl0;
     const from = up ? 0 : R.lxp0 / need0 * 100, to = R.lxp / need * 100;
     setTimeout(() => { const b = document.getElementById('xpb'); if (b) b.style.width = to + '%'; }, 120);
-    return `<div class="scr"><div class="mic">Maç sonu raporu${R.derbi ? ' · DERBİ' : ''}</div><h1 style="font-size:24px">${esc((R.score || '').split(' · ')[0])}</h1>
+    return `<div class="scr"><div class="mic">Maç sonu raporu${R.derbi ? ' · DERBİ' : ''}${R.sim ? ' · simüle edildi' : ''}</div><h1 style="font-size:24px">${esc((R.score || '').split(' · ')[0])}</h1>
       <div class="card row" style="gap:14px"><div style="text-align:center;min-width:70px"><div class="mic">Puanın</div><b style="font-size:34px;color:${R.rating >= 7.5 ? 'var(--acct)' : R.rating < 5.5 ? 'var(--red)' : 'var(--txt)'}">${R.rating.toFixed(1)}</b></div><div style="flex:1"><div class="mic">Form</div><div class="row" style="gap:5px;flex-wrap:wrap">${S.form.map(fchip).join('')}</div></div></div>
       <div class="card col" style="${up ? 'outline:2px solid var(--acco)' : ''}"><div class="row">${ic('artis', 40)}<div style="flex:1"><div class="mic">Tecrübe</div><b style="font-size:18px">+${R.xp} TP</b></div><div style="text-align:right"><div class="mic">Seviye</div><b style="font-size:22px">${R.lvl}</b></div></div>
         <div class="bar acc"><i id="xpb" style="width:${from}%;transition:width 1.1s cubic-bezier(.2,.8,.2,1)"></i></div><small style="color:var(--dim)">${R.lxp} / ${need} TP</small>
@@ -1325,7 +1371,7 @@ const V = {
         <p>${bench ? (S.kadro <= 1 ? `Kadrodaki yerin: ${KADRO[S.kadro]}. Bu maça yedek başlıyorsun, ikinci yarıda oyuna girersin.` : 'Hoca sana güvenmiyor: yedek başlıyorsun, ikinci yarıda oyuna girersin.') : S.energy < 40 ? 'Yorgunsun: daha az pozisyon bulur, daha isabetsiz vurursun.' : 'İlk 11\'desin.'}</p>
         ${S.cans && S.energy < 100 ? `<button class="btn ghost sm" style="width:100%" data-a="drink"><span class="row" style="justify-content:center;gap:8px">${ic('kutu1', 22)}Enerji içeceği iç · ${S.cans} kutu</span></button>` : ''}${S.tcans ? `<button class="btn ghost sm" style="width:100%" data-a="drink" data-v="t"><span class="row" style="justify-content:center;gap:8px">${ic('tkutu1', 22)}Turbo iç · ${S.tcans} kutu</span></button>` : ''}</div>
       <div class="card row" style="padding:12px 14px">${icb('kr' + S.boots, 48)}<div><div class="mic">Krampon</div><b>${BOOTS[S.boots].ad}</b><br><small style="color:var(--dim)">${BOOTS[S.boots].d90 && !S.d90.inf ? 'Bu maçla kalan ' + (S.d90.left - 1) + ' olur' : bootTxt(BOOTS[S.boots])}${bootK(S.boots) < 1 ? ` · <span style="color:var(--red)">yıpranmış, etki %${Math.round(bootK(S.boots) * 100)}</span>` : ''}</small></div><div class="sp"></div><button class="btn ghost sm" data-a="shop" data-v="krampon">Değiştir</button></div>
-      <button class="btn" data-a="kickoff">Maça çık</button></div>`;
+      <button class="btn" data-a="kickoff">Maça çık</button>${simKart(f)}</div>`;
   }
 };
 const ICON = { lig: '<path d="M7 4h10v5a5 5 0 0 1-10 0V4zM9 20h6M12 14v6M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/>', yetenek: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.3 6-5.4-3.1-5.4 3.1 1.3-6L3.4 9.3l6-.7z"/>', hayat: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.500-7 10-7 10z"/>', go: '<path d="M5 12h13M13 6l6 6-6 6"/>' };
@@ -1359,7 +1405,7 @@ function nav(cur) {
   const it = (k, n) => `<div data-a="go" data-v="${cur === k ? 'hub' : k}" style="${cur === k ? 'outline:1.5px solid var(--txt)' : ''}">${ic(NAVI[k], 26)}${cur === k ? 'Ana sayfa' : n}</div>`;
   return `<div class="nav">${it('lig', 'Lig')}${it('yetenek', 'Antrenman')}${it('hayat', 'Hayat')}<div class="go" data-a="go" data-v="vs">${ic('stat', 28)}Oyna</div></div>`;
 }
-V.rpt = rpView; V.transfer = twView; V.masa = masaView;
+V.rpt = rpView; V.simsonuc = simView; V.transfer = twView; V.masa = masaView;
 function render() { document.body.classList.remove('match'); $.innerHTML = (V[view] || V.title)(); const s = $.querySelector('.scr'); if (s) s.scrollTop = 0; if (S && view !== 'title' && S.cel && S.cel.length) showCel(); }
 
 // ---------- kariyer mantığı ----------
@@ -1773,13 +1819,16 @@ $.addEventListener('click', e => {
     const ret = +v === 1 && ev.ret; if (ret) S.done = true;
     ev = null; save(); view = ret ? 'emekli' : S.masa ? 'masa' : 'hub'; }
   else if (a === 'kickoff') { kickoff(); return; }
+  else if (a === 'simmac') { simMac(); return; }
+  else if (a === 'simsez') { simSezon(); return; }
+  else if (a === 'simok') { simOzet = null; view = S.masa ? 'masa' : ev ? 'olay' : 'hub'; }
   else if (a === 'look') { S.p[t.dataset.k] = +v; save(); }
   else if (a === 'no') { S.p.no = clamp(S.p.no + +v, 1, 99); save(); }
   else if (a === 'heal') { const f = 1500 * TIERX[S.tier]; if (S.money < f) { toast('Paran yetmiyor'); return; } S.money -= f; S.inj = Math.max(0, S.inj - 1); save(); toast(S.inj ? `Tedavi oldun · ${S.inj} hafta kaldı` : 'Tedavi oldun · sahaya dönebilirsin'); }
   const keepers = ['offretry', 'kkop', 'kyap', 'kkontrol', 'kvaz', 'mz', 'mset', 'twu', 'twt', 'twadd', 'twdel', 'twask', 'tema', 'rpred', 'set', 'offer', 'tab', 'drink', 'buypack', 'buyboot', 'buy90', 'buyitem', 'heal', 'look', 'no', 'hire', 'hang', 'date', 'shop', 'life', 'buyhome', 'buycar', 'sellcar', 'drive', 'famev', 'gece', 'bagis', 'rel', 'gar', 'cls', 'wb', 'col', 'crew', 'buynew', 'buyused', 'eks', 'bakim', 'buyw', 'sellw', 'gez', 'buybiz', 'post', 'sonra', 'spend', 'repok', 'sesmod', 'efor', 'yon', 'bootfix', 'homefix', 'buytop', 'cz', 'czo', 'czbet', 'stake', 'par', 'kimlik', 'rsel', 'rnum', 'rspin', 'slotc', 'bj', 'asel', 'atkos', 'ahir', 'atal', 'atrun', 'atup', 'atsat', 'leg', 'kupon'], keep = keepers.includes(a) ? ($.querySelector('.scr') || {}).scrollTop : 0;
   render(); if (keep) $.querySelector('.scr').scrollTop = keep; if (view === 'rpt' && a === 'rpcev') { const sc = $.querySelector('.scr'); if (sc) { const ld = sc.querySelector('.col:last-child') ; sc.scrollTop = sc.scrollHeight; } }
 });
-window.__app = { hocaAd, baskanAd, baskanRol, kadroAd, adla, kisi, OFF, offInit, kayitKod, kayitCoz, masaAc, mSun, mCost, mImza, twFak, twMe, KON, twP, twAsk, twDue, twEv, twPrefer, twOpen, TW, rpTick, rpBasla, rpCevap, RQ, RPTT, temaSet, get S() { return S; }, set S(x) { S = x; }, render, go(v) { view = v; render(); }, CLUBS, isDerby, worldRank, mvalue, get haf() { return haf; }, get cz() { return cz; }, get ev() { return ev; }, set ev(x) { ev = x; }, basinEv, pickEvent, rusvetEv, havaOf, fixture, ceza, wfx, kariyerPuani, DILEM, BOOTS, eff };
+window.__app = { simMac, simSezon, simSonuc, SIMF, SIMS, get simOzet() { return simOzet; }, hocaAd, baskanAd, baskanRol, kadroAd, adla, kisi, OFF, offInit, kayitKod, kayitCoz, masaAc, mSun, mCost, mImza, twFak, twMe, KON, twP, twAsk, twDue, twEv, twPrefer, twOpen, TW, rpTick, rpBasla, rpCevap, RQ, RPTT, temaSet, get S() { return S; }, set S(x) { S = x; }, render, go(v) { view = v; render(); }, CLUBS, isDerby, worldRank, mvalue, get haf() { return haf; }, get cz() { return cz; }, get ev() { return ev; }, set ev(x) { ev = x; }, basinEv, pickEvent, rusvetEv, havaOf, fixture, ceza, wfx, kariyerPuani, DILEM, BOOTS, eff };
 try { offInit(); } catch (e) { /* servis çalışanı yok */ }
 render();
 })();

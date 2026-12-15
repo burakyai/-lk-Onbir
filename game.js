@@ -464,8 +464,47 @@ function finish(res, text, team, d) {
   else if (res === 'kesildi' || res === 'top_kaybi') SFX.groan();
 }
 
+// ---------- SAHİPSİZ TOP: direkten dönen, kalecinin çeldiği, savunmadan seken top ----------
+// Top hemen ölmez: herkes topa koşar. Sen kaparsan pozisyon sende devam eder, arkadaşın kaparsa o vurur, rakip kaparsa biter.
+function looseOK(m, res) { if (st.drill || m.so || m.type === 'kapma' || (m.lcount || 0) >= 2 || st.off) return false; const b = m.ball;
+  if (b.x < 1 || b.x > PW - 1 || b.y > PL - 1) return false;
+  if (res === 'direk') return true;
+  if (res === 'kurtaris') { const sp = hyp(b.vx, b.vy) + 30 * (m.lastSp || 0) / 30; return Math.random() > clamp(0.2 + (34 - (m.lastSp || 25)) / 45, 0.12, 0.55); }   // yavaş şutu kaleci tutar, sert şutu çeler
+  if (res === 'kesildi') return Math.random() < 0.6;
+  return false; }
+function looseStart(m, res, text, team, d) { m.lz = { res, text, team, d, t: 0 }; m.lcount = (m.lcount || 0) + 1; m.done = false; m.res = null; m.pending = null; m.rebound = null;
+  st.phase = 'loose'; const b = m.ball; if (hyp(b.vx, b.vy) < 3) { const a = Math.random() * Math.PI; b.vx = Math.cos(a) * 5; b.vy = Math.abs(Math.sin(a)) * 6 + 2; }
+  say(`${text} Top sahipsiz!`, team || 'me'); label({ kurtaris: 'Kaleci çeldi!', direk: 'Direk!', kesildi: 'Sekti!' }[res] || 'Top sahipsiz', clamp(wx(b.x), 60, W - 60), clamp(wy(b.y) - 30, GY + 30, H - 120));
+  if (res === 'direk') { st.shake = 5; SFX.post(); } else SFX.ooh(); }
+function updateLoose(m, dt) { const L = m.lz, b = m.ball, d = dt * 0.6; L.t += d;
+  for (let i = 0; i < 3; i++) stepBall(m, d / 3);
+  if (b.y <= 0 && b.z < GH && Math.abs(b.x - GX) < GHALF) { b.y = 0; m.lz = null; if (!m.so) st.score[0]++; st.stats.donen = (st.stats.donen || 0) + 1; return finish('gol', 'Top çizgiyi geçti, gol! Sahipsiz top ağlarda', 'me', 1.2); }
+  if (b.y < -0.5 || b.x < -1 || b.x > PW + 1 || b.y > PL) { m.lz = null; return finish(L.res, `${L.text} Top oyun alanı dışına çıktı`, L.team, L.d); }
+  const tx = clamp(b.x + b.vx * 0.3, 1, PW - 1), ty = clamp(b.y + b.vy * 0.3, 0.5, PL - 1), cb = m.capt ? 1.2 : 1;
+  moveTo(m.me, tx, ty + 0.4, SKFX.kos(skill.hiz) * cb, d);
+  const near = (arr, n) => arr.slice().sort((a, c) => hyp(a.x - b.x, a.y - b.y) - hyp(c.x - b.x, c.y - b.y)).slice(0, n);
+  for (const p of near(m.mates, 2)) moveTo(p, tx, ty + 0.4, 5.6 * cb, d);
+  for (const e of near(m.defs, 3)) moveTo(e, tx, ty - 0.4, (e.sp || 5) * 1.05, d);
+  const k = m.gk; if (!m.noGk && L.t > 0.45 && hyp(b.x - k.x, b.y - k.y) < 9) { k.pose = 'idle'; moveTo(k, tx, ty, 5.2, d); }
+  if (L.t < 0.18 || b.z > 1.7) return;
+  let best = null, bd = 0.95; const cand = [['me', m.me], ...m.mates.map(p => ['mate', p]), ...m.defs.map(e => ['opp', e]), ...(m.noGk || L.t < 0.45 ? [] : [['gk', k]])];
+  for (const [w, e] of cand) { const dd = hyp(e.x - b.x, e.y - b.y); if (dd < bd) { bd = dd; best = [w, e]; } }
+  if (!best) { if (L.t > 3.2) { m.lz = null; finish(L.res, `${L.text} Kimse topa yetişemedi`, L.team, L.d); } return; }
+  const [w, e] = best; m.lz = null;
+  if (w === 'me') { b.vx = b.vy = b.vz = 0; b.z = 0; b.spin = 0; b.x = m.me.x; b.y = m.me.y - 0.6; b.trail = [];
+    m.touched = true; m.touches = (m.touches || 0) + 1; m.origin = { x: b.x, y: b.y }; m.me.pose = 'idle'; m.gk.moved = 0; m.gk.dive = 0; m.gk.pose = 'idle'; m.t = 0; m.dribble = false; m.mateShot = null; m.aim = null; m.int = null; m.d90 = 0; m.atv = 0; m.atB = 1.3; m.toGoal = false; m.byMe = true; m.shotT = 0;
+    if (m.type !== 'pas' && m.type !== 'sut') { m.type = 'sut'; m.wall = []; m.pen = false; m.ran = true; m.sub = 'sut'; }   // duran toptan dönen top artık açık oyun
+    { const pr = m.defs.slice().sort((x, y) => hyp(x.x - b.x, x.y - b.y) - hyp(y.x - b.x, y.y - b.y))[0]; if (pr && !m.defs.some(e => e.role === 'press')) { pr.role = 'press'; pr.sp = Math.max(pr.sp || 5, 4.6); } }   // en yakın rakip hemen üstüne gelir: düşünecek vakit az
+    placeKeeper(m, 1); st.phase = 'aim'; st.stats.firsat = (st.stats.firsat || 0) + 1; say('Dönen top sende! Hemen karar ver', 'me'); label('Top sende!', clamp(wx(b.x), 60, W - 60), clamp(wy(b.y) - 34, GY + 30, H - 120)); SFX.touch(); return; }
+  if (w === 'mate') { b.vx = b.vy = b.vz = 0; b.z = 0; b.x = e.x; b.y = e.y - 0.5; m.byMe = false; m.pending = { t: 0.3, p: e, dr: 0.25, gx: GX + R(-3, 3), rb: true };
+    st.phase = 'fly'; say(`${e.name} dönen topa yetişti!`, 'me'); label(`${e.name}!`, clamp(wx(b.x), 60, W - 60), clamp(wy(b.y) - 34, GY + 30, H - 120)); SFX.touch(); return; }
+  b.vx *= 0.1; b.vy *= 0.1; finish(L.res, `${L.text} ${w === 'gk' ? 'Kaleci ikinci hamlede topu kaptı' : 'Rakip topa önce yetişip uzaklaştırdı'}`, L.team, L.d); }
+
 function fin(res, text, team, d) {
-  const m = st.m, q = m.mateShot; if (!q) return finish(res, text, team, d);
+  const m = st.m;
+  if ((res === 'kurtaris' || res === 'direk' || res === 'kesildi') && !m.lz && looseOK(m, res)) return looseStart(m, res, text, team, d);
+  const q = m.mateShot; if (!q) return finish(res, text, team, d);
+  if (q.rb && res === 'gol') { st.stats.donen = (st.stats.donen || 0) + 1; return finish('gol', `Gol! ${q.p.name} dönen topu ağlara gönderdi`, 'me', 0.6); }
   if (res === 'gol') { st.stats.asist++; return finish('asist', `Gol! ${q.p.name} attı, asist senden`, 'me', q.dr + 1.1); }
   const t = { kurtaris: 'vurdu, kaleci çıkardı', direk: 'vurdu, top direkten döndü!', kesildi: 'vurdu, savunma engelledi', disari: 'vurdu ama top dışarıda' }[res] || 'pozisyonu değerlendiremedi';
   m.toGoal = true; finish(res === 'top_kaybi' ? 'pas' : res, `${q.p.name} ${t}`, 'me', q.dr + (res === 'kurtaris' || res === 'direk' ? 0.2 : 0));
@@ -501,7 +540,7 @@ function updateFly(m, dt) {
       const edge = clamp((reach - dx) / (reach * 0.3), 0, 1);
       if (b.z < 2.9 && dx < reach && Math.random() < 0.25 + 0.7 * edge) {
         k.dive = b.x < k.x ? -1 : 1; k.pose = dx < 0.9 ? 'jump' : 'dive'; k.x += (b.x - k.x) * 0.8; b.vx = R(-4, 4); b.vy = R(2, 5); b.vz = 2;
-        if (m.capt && m.byMe && Math.random() < 0.42) m.rebound = { t: 0.9 };
+        m.lastSp = sp;
         return fin('kurtaris', 'Kaleci son anda çeldi!', 'opp', 0.4);
       } else if (dx < 4.5) { k.dive = b.x < k.x ? -1 : 1; k.pose = 'dive'; }
     }
@@ -980,12 +1019,13 @@ function step(dt) {
   else if (st.phase === 'result') { m.t += dt; if (m.t < 1.5) { stepBall(m, dt); if (m.res === 'gol' || m.res === 'asist') netHold(m.ball); recFrame(m, dt); }
     if (m.rebound && !m.rebound.done && m.t > m.rebound.t) { m.rebound.done = true; st.score[0]++; st.stats.donen = (st.stats.donen || 0) + 1; st.rating = clamp(st.rating + 0.5, 1, 10); m.res = 'gol'; const nm2 = pick(NAMES); say(`Gol! Dönen topu ${nm2} ağlara gönderdi, kaptanın koşusu işe yaradı`, 'me', { goal: true }); label('Dönen top: GOL!', W / 2, H / 2 - 40, true); st.netT = 0; st.flash = 1; SFX.net(); SFX.roar(); m.t = 0.9; }
     if (m.t > (m.rebound && !m.rebound.done ? 9 : 2.6)) endMoment(); }
+  else if (st.phase === 'loose') { updateLoose(m, dt); recFrame(m, dt); const b = m.ball; b.trail.push({ x: b.x, y: b.y, z: b.z }); if (b.trail.length > 16) b.trail.shift(); }
   else if (st.phase === 'replay') stepReplay(dt);
 }
 window.Match = { drill(o) { NAMES = o.names && o.names.length >= 5 ? o.names.slice() : NAMES0.slice(); namePool = []; const dc = o.col || ['#e0362b', '#f2f4f7']; applyKits(dc[0], hueFar(dc[0], '#2f5fe0') ? '#2f5fe0' : '#f5c518', dc[1], '#f2f4f7', o.look); Object.assign(skill, SKILL0, o.skill || {}); Object.assign(perk, { after: false, d90: false }, o.perk || {}); st.energy = o.energy == null ? 1 : o.energy; st.onEnd = null; st.so = null; st.onHalf = null; st.shootout = false; st.wind = { x: 0, y: 0 }; st.log = []; st.stats = { firsat: 0, gol: 0, asist: 0, pas: 0 }; st.cfg = { efor: 1, yon: 'denge', hava: { gece: false, yagis: 'yok' }, captain: false }; st.rp = null; st.drill = { kind: o.kind, level: o.level || 1, balls: o.balls || 5, need: o.need || 3, hits: 0, log: [], onEnd: o.onEnd, trial: !!o.trial }; SFX.init(); SFX.swell(0.02); fit(); makeMoment(null, st.drill); },
   start(o) { NAMES = o.names && o.names.length >= 5 ? o.names.slice() : NAMES0.slice(); namePool = []; st.drill = null; TEAM.me = o.me; TEAM.opp = o.opp; st.no = o.no || 0; st.onHalf = o.onHalf || null; st.shootout = !!o.shootout; st.so = null; st.pens = null; TEAM.meL = o.meAd || o.me; TEAM.oppL = o.oppAd || o.opp;   // me/opp: skor tablosundaki kısaltma, meL/oppL: anlatımdaki tam ad
     TEAM.lig = o.lig || TEAM.lig; if (o.colMe) COL.me = o.colMe; if (o.colOpp) COL.opp = o.colOpp; if (!(o.colMe && o.colOpp)) { COL.me = '#e0362b'; COL.opp = '#2f5fe0'; } applyKits(COL.me, COL.opp, o.colMe2, o.colOpp2, o.look); Object.assign(skill, SKILL0, o.skill || {}); Object.assign(perk, { after: false, d90: false }, o.perk || {}); st.onEnd = o.onEnd || null; st.m = null; st.diff = o.diff || 1; st.rp = null; st.cfg = { efor: o.efor == null ? 1 : o.efor, yon: o.yon || 'denge', hava: Object.assign({ gece: false, yagis: 'yok' }, o.hava || {}), captain: !!o.captain }; SFX.init(); newMatch(o.energy); if (st.cfg.captain) say('Kaptan pazubandı sende', 'n', { sub: true }); if (o.bench) { st.moments = st.moments.filter(x => x > 55); say('Yedek kulübesinde başladın', 'n', { head: true }); } SFX.swell(0.05); SFX.whistle(); fit(); } };
-window.__perk = perk; window.__inp = inp; window.__eng = { intent, liveTick, mateTarget, laneOpen, stepBall, skill, perk, inp, aimVec }; window.__sfx = SFX; window.__kit = KIT; window.__step = step; window.__render = render; window.__launch = launch; window.__makeMoment = makeMoment; window.__newMatch = newMatch;
+window.__perk = perk; window.__inp = inp; window.__eng = { looseOK, looseStart, updateLoose, intent, liveTick, mateTarget, laneOpen, stepBall, skill, perk, inp, aimVec }; window.__sfx = SFX; window.__kit = KIT; window.__step = step; window.__render = render; window.__launch = launch; window.__makeMoment = makeMoment; window.__newMatch = newMatch;
 
 function fit() { const dpr = Math.min(3, window.devicePixelRatio || 1), s = Math.min(innerWidth / W, innerHeight / H); cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px'; cv.width = Math.round(W * s * dpr); cv.height = Math.round(H * s * dpr); }
 addEventListener('resize', fit); fit(); requestAnimationFrame(frame);
